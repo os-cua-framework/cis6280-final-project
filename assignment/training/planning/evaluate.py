@@ -4,10 +4,15 @@ Every STRIDE=5 control steps, the front and side wrist cameras are rendered at 1
 with EGL, tiled horizontally into a (128, 256, 3) frame, and passed to the agent, which
 returns the next 5 raw actions. Each --configs entry is a JSON object of agent keyword
 arguments; every (checkpoint, config, sample_seed) tuple writes its own JSON report.
+
+Agent kinds: df (LatentPolicyAgent), goal (GoalPlanningAgent, the baseline planner) and phase
+(PhasePlanningAgent in planner.py). With --resume, finished episodes are also appended to a
+<report name>.partial.jsonl file next to the report, and a rerun of the same command skips them;
+episodes are independent (each one reseeds the sampler), so the final report is unchanged.
 """
 import argparse
 from collections import Counter
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, as_completed
 import json
 import multiprocessing as mp
 import os
@@ -19,6 +24,7 @@ import numpy as np
 
 _worker = {}
 _goals = {}
+GOAL_KINDS = ('goal', 'phase')
 
 
 def summarize(results, target):
@@ -71,6 +77,9 @@ def make_agent(kind, checkpoint, world_model, config):
             _worker[key] = LatentPolicyAgent(checkpoint, 'cuda', **kwargs)
         elif kind == 'goal':
             _worker[key] = GoalPlanningAgent(checkpoint, 'cuda', **kwargs)
+        elif kind == 'phase':
+            from assignment.training.planning.planner import PhasePlanningAgent
+            _worker[key] = PhasePlanningAgent(checkpoint, 'cuda', **kwargs)
         else:
             raise ValueError(kind)
     return _worker[key]
@@ -97,7 +106,7 @@ def run_episode(job):
     agent = make_agent(kind, checkpoint, world_model, config)
     episode_seed = seed + 1_000_000*sample_seed
     goal_frames = None
-    if kind == 'goal':
+    if kind in GOAL_KINDS:
         goal_frames, init_frame = scene_goal_frames(goals, seed)
         agent.reset(goal_frames, init_frame, episode_seed)
     else:
@@ -137,11 +146,40 @@ def run_episode(job):
         from assignment.training.data.recording import write_video
         Path(video).parent.mkdir(parents=True, exist_ok=True)
         write_video(Path(video), [f[None] for f in frames], STRIDE)
-    goal_info = dict(goal_index=agent.index, goals=len(goal_frames)) if kind == 'goal' else {}
+    goal_info = dict(goal_index=agent.index, goals=len(goal_frames)) if kind in GOAL_KINDS else {}
     return dict(scene_seed=seed, success=success, steps=step+1, max_placed=int(max_placed), **goal_info,
                 final_count=int(info.get('count', 0)), first_placement_step=first_placement, ground_falls=int(ground),
                 grasp_steps=int(touched), lifted_steps=int(lifted), stage_steps=stage_steps, agent_s=round(agent_s, 1),
                 seconds=round(time.time()-start, 1))
+
+
+def run_jobs(pool, jobs, cache=None):
+    """Results of run_episode for every job, in job order. With a cache file, episodes found in it
+    are not rerun and newly finished ones are appended as they complete."""
+    if cache is None:
+        return list(pool.map(run_episode, jobs)), 0
+    done = {}
+    if cache.exists():
+        for line in cache.read_text().splitlines():
+            try:
+                row = json.loads(line)
+                done[row['scene_seed']] = row
+            except (ValueError, KeyError):
+                pass  # a line cut off by an interrupted run
+    resumed, t0 = len(done), time.time()
+    futures = [pool.submit(run_episode, job) for job in jobs if job[4] not in done]
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    with cache.open('a') as f:
+        for k, future in enumerate(as_completed(futures), 1):
+            row = future.result()
+            done[row['scene_seed']] = row
+            f.write(json.dumps(row)+'\n')
+            f.flush()
+            if k % 10 == 0 or k == len(futures):
+                print(json.dumps(dict(progress=f'{len(done)}/{len(jobs)}', resumed=resumed,
+                                      mean_max_placed=round(float(np.mean([r['max_placed'] for r in done.values()])), 3),
+                                      minutes=round((time.time()-t0)/60, 1))), flush=True)
+    return [done[job[4]] for job in jobs], resumed
 
 
 def tag(config):
@@ -153,7 +191,7 @@ def main():
     p.add_argument('checkpoints', nargs='+', type=Path)
     p.add_argument('--world-model', type=Path, default=None,
                    help="Optional world-model checkpoint path (overrides info['encoder'] in the policy checkpoint)")
-    p.add_argument('--kind', choices=('df', 'goal'), default='df')
+    p.add_argument('--kind', choices=('df', *GOAL_KINDS), default='df')
     p.add_argument('--goals', type=Path, default=None, help='goals.npz from assignment.training.planning.goals (--kind goal)')
     p.add_argument('--configs', nargs='+', default=['{}'], help='JSON agent kwargs, e.g. {"generate": 16, "execute": 1}')
     p.add_argument('--split', default='val')
@@ -170,9 +208,11 @@ def main():
                    help='Comma-separated physical GPU ids; each worker sets CUDA_VISIBLE_DEVICES to one of them')
     p.add_argument('--workers', type=int, default=8)
     p.add_argument('--out-dir', type=Path, default=None, help='Defaults to <checkpoint dir>/eval')
+    p.add_argument('--resume', action='store_true',
+                   help='Cache finished episodes in <report>.partial.jsonl and skip them when rerun')
     args = p.parse_args()
-    if args.kind == 'goal' and args.goals is None:
-        p.error('--kind goal requires --goals')
+    if args.kind in GOAL_KINDS and args.goals is None:
+        p.error(f'--kind {args.kind} requires --goals')
     from assignment.training.data.signals import scene_split
     seeds, seed = [], args.start_seed
     while len(seeds) < args.scenes:
@@ -202,13 +242,15 @@ def main():
                              str(out_dir/'videos'/f'{name}.s{s}.mp4') if i < args.videos else None,
                              args.goals and str(args.goals), sample_seed)
                             for i, s in enumerate(seeds)]
-                    results = list(pool.map(run_episode, jobs))
+                    results, resumed = run_jobs(pool, jobs, out_dir/f'{name}.partial.jsonl' if args.resume else None)
                     summary = summarize(results, args.target_count)
                     summary['mean_max_placed'] = float(np.mean([r['max_placed'] for r in results]))
                     report = dict(code=code_version(), kind=args.kind, policy=str(checkpoint), world_model=wm, config=config, split=args.split,
                                   goals=args.goals and str(args.goals), sample_seed=sample_seed,
                                   seeds=[seeds[0], seeds[-1]], task=task, summary=summary,
                                   wall_s=round(time.time()-t0, 1), episodes=results)
+                    if resumed:
+                        report['resumed_episodes'] = resumed  # wall_s only covers the episodes run this time
                     out_dir.mkdir(parents=True, exist_ok=True)
                     (out_dir/f'{name}.json').write_text(json.dumps(report, indent=1))
                     print(json.dumps(dict(policy=str(checkpoint), config=config, sample_seed=sample_seed,
