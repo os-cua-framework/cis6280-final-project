@@ -7,8 +7,10 @@ arguments; every (checkpoint, config, sample_seed) tuple writes its own JSON rep
 
 Agent kinds: df (LatentPolicyAgent), goal (GoalPlanningAgent, the baseline planner) and phase
 (PhasePlanningAgent in planner.py). With --resume, finished episodes are also appended to a
-<report name>.partial.jsonl file next to the report, and a rerun of the same command skips them;
-episodes are independent (each one reseeds the sampler), so the final report is unchanged.
+.partial.jsonl file next to the report and later runs skip them. The file is keyed by everything in
+the report name except the scene range, so a run on more scenes reuses the scenes already done.
+Episodes are independent (each one reseeds the sampler), so the final report is unchanged; delete
+the file after changing the agent code.
 """
 import argparse
 from collections import Counter
@@ -209,7 +211,7 @@ def main():
     p.add_argument('--workers', type=int, default=8)
     p.add_argument('--out-dir', type=Path, default=None, help='Defaults to <checkpoint dir>/eval')
     p.add_argument('--resume', action='store_true',
-                   help='Cache finished episodes in <report>.partial.jsonl and skip them when rerun')
+                   help='Cache finished episodes in a .partial.jsonl file and skip them in later runs')
     args = p.parse_args()
     if args.kind in GOAL_KINDS and args.goals is None:
         p.error(f'--kind {args.kind} requires --goals')
@@ -234,6 +236,7 @@ def main():
                         name += f'.wm-{args.world_model.parent.name}-{args.world_model.stem}'
                     if args.goals:
                         name += f'.{args.goals.parent.name}'
+                    cache = f'{name}.h{args.horizon}.sample{sample_seed}.partial.jsonl'
                     name += f'.seed{args.start_seed}-n{args.scenes}-h{args.horizon}'
                     if sample_seed:
                         name += f'.sample{sample_seed}'
@@ -242,7 +245,7 @@ def main():
                              str(out_dir/'videos'/f'{name}.s{s}.mp4') if i < args.videos else None,
                              args.goals and str(args.goals), sample_seed)
                             for i, s in enumerate(seeds)]
-                    results, resumed = run_jobs(pool, jobs, out_dir/f'{name}.partial.jsonl' if args.resume else None)
+                    results, resumed = run_jobs(pool, jobs, out_dir/cache if args.resume else None)
                     summary = summarize(results, args.target_count)
                     summary['mean_max_placed'] = float(np.mean([r['max_placed'] for r in results]))
                     report = dict(code=code_version(), kind=args.kind, policy=str(checkpoint), world_model=wm, config=config, split=args.split,
