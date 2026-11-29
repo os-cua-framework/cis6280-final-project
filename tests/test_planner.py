@@ -286,6 +286,12 @@ class ResumeCache(unittest.TestCase):
             ran.clear()
             second, resumed = evaluate.run_jobs(pool, jobs, cache)
             self.assertEqual(([r['scene_seed'] for r in second], resumed, sorted(ran)), ([5, 3, 9, 1, 7], 3, [1, 7]))
+            ran.clear()
+            subset, resumed = evaluate.run_jobs(pool, jobs[1:3], cache)  # the cut-off line did not swallow a later row
+            self.assertEqual(([r['scene_seed'] for r in subset], resumed, ran), ([3, 9], 2, []))
+            ran.clear()
+            evaluate.run_jobs(pool, jobs, cache)
+            self.assertEqual(ran, [])
             plain, resumed = evaluate.run_jobs(pool, jobs)
             self.assertEqual(([r['scene_seed'] for r in plain], resumed), ([5, 3, 9, 1, 7], 0))
 

@@ -19,17 +19,20 @@ Switch the runtime to a GPU (**Runtime → Change runtime type → GPU**), set `
 | `MODE` | What runs |
 |---|---|
 | `"smoke"` | Our planner on 2 scenes with videos. Checks that everything works. |
-| `"dev"` | Every variant in `DEV_VARIANTS` on the first `DEV_SCENES` validation scenes with sampler seed 0, in the listed order. |
+| `"dev"` | Every variant in `DEV_VARIANTS` on the first `DEV_SCENES` validation scenes with sampler seed 0, in the listed order, then the baseline planner on `DEV_TIMING_SCENES` scenes to measure its `agent_s` on this GPU. |
 | `"official"` | `OFFICIAL_VARIANT` on all 300 validation scenes with sampler seeds 0, 2 and 3 (the graded benchmark), plus the baseline planner on `BASELINE_TIMING_SCENES` scenes to measure its `agent_s` on the same GPU. |
 
-Every run goes through the official `evaluate.py` with `--resume`: finished episodes are cached per (agent code, config, scene, seed). If Colab disconnects, run all cells again and it continues. Raising `DEV_SCENES` later, or switching to `"official"`, reuses every episode that was already run with the same code and config, so development runs of the final configuration are not wasted. Results go to Google Drive (`MyDrive/cis6280-final-project/results`) when `USE_DRIVE` is on.
+An episode takes several minutes, so start small. The run prints a progress line about once a minute with the time left (`eta_minutes`). The results table compares every variant with the course's published baseline run on the same scenes and seeds, so the baseline does not have to be rerun for the score; it also counts unfinished runs, so you can interrupt the run cell and still run the cells below it.
+
+Every run goes through the official `evaluate.py` with `--resume`: finished episodes are cached per (agent code, config, scene, seed). If Colab disconnects, run all cells again and it continues. Raising `DEV_SCENES` later, or switching to `"official"`, reuses every episode that was already run with the same code and config, so development runs of the final configuration are not wasted. Results go to Google Drive (`MyDrive/cis6280-final-project/results`) when `USE_DRIVE` is on; otherwise they are lost when the Colab machine is recycled.
 '''
 
 SETTINGS = '''MODE = "dev"          # "smoke" | "dev" | "official"
-DEV_SCENES = 60       # dev mode: the first N validation scenes, sampler seed 0
-DEV_VARIANTS = ["full", "baseline", "no-clock", "no-idle", "no-keep"]  # run in this order; names from VARIANTS
+DEV_SCENES = 24       # dev mode: the first N validation scenes, sampler seed 0
+DEV_VARIANTS = ["full"]  # run in this order; names from VARIANTS
+DEV_TIMING_SCENES = 4 # dev mode: baseline scenes (seed 0) run for the agent_s reference; 0 = skip
 OFFICIAL_VARIANT = "full"
-BASELINE_TIMING_SCENES = 100  # official mode: baseline scenes (seed 0) used for the agent_s reference
+BASELINE_TIMING_SCENES = 20  # official mode: baseline scenes (seed 0) run for the agent_s reference
 WORKERS = None        # episodes in parallel; None = one per CPU core
 USE_DRIVE = True      # keep results on Google Drive so an interrupted run can resume
 
@@ -145,6 +148,14 @@ GOALS = hf_hub_download(DATA, "goals/scripted-val300-every80/goals.npz", repo_ty
 WM, POLICY, GOALS = (os.path.relpath(p, ROOT) for p in (WM, POLICY, GOALS))
 print(WM, POLICY, GOALS, sep="\\n")
 
+# The course's own per-episode reports of the baseline planner (300 scenes, seeds 0, 2, 3): the reference in the results table.
+BASELINE_REPORTS = []
+try:
+    BASELINE_REPORTS = [hf_hub_download(MODELS, f"eval/planning-val300/goal-candidates16-tau0.25.sample{seed}.json",
+                                        local_dir="checkpoints") for seed in (0, 2, 3)]
+except Exception as error:
+    print("published baseline reports not downloaded; the table will not compare with them:", error)
+
 OUT = ROOT / "results"
 if USE_DRIVE and IN_COLAB:
     try:
@@ -202,6 +213,8 @@ if MODE == "smoke":
     PLAN = [("full", 2, [0])]
 elif MODE == "dev":
     PLAN = [(variant, DEV_SCENES, [0]) for variant in DEV_VARIANTS]
+    if "baseline" not in DEV_VARIANTS and DEV_TIMING_SCENES:
+        PLAN.append(("baseline", DEV_TIMING_SCENES, [0]))
 elif MODE == "official":
     PLAN = [(OFFICIAL_VARIANT, 300, [0, 2, 3]), ("baseline", BASELINE_TIMING_SCENES, [0])]
 else:
@@ -210,21 +223,43 @@ for variant, scenes, seeds in PLAN:
     evaluate(variant, scenes, seeds, videos=0 if MODE == "official" else 4, trace=MODE != "official")
 '''
 
-REPORT = '''import glob
+REPORT = '''import glob, re
 import numpy as np
 
+sys.path.insert(0, str(ROOT))
+from assignment.training.data.signals import scene_split
+
 PUBLISHED = {"one sample, no goal (published)": 1.27, "baseline planner (published)": 1.41}
+ORDER, seed = [], 100000  # validation scene seeds in the evaluator's order
+while len(ORDER) < 300:
+    if scene_split(seed) == "val":
+        ORDER.append(seed)
+    seed += 1
+REFERENCE = {}  # the course's baseline run: {(scene, sample seed): record}
+for path in BASELINE_REPORTS:
+    report = json.load(open(path))
+    REFERENCE.update({(e["scene_seed"], report["sample_seed"]): e for e in report["episodes"]})
 
 
 def load(variant, scenes, seeds):
-    # Episodes {(scene, sample seed): record} of the finished reports for this variant and scene count.
+    # Episodes {(scene, sample seed): record} of this variant on the first `scenes` scenes, from the
+    # finished reports and from the episode caches of unfinished runs.
     kind, config = VARIANTS[variant]
     found = {}
-    for path in sorted(glob.glob(str(folder(kind) / "*.json"))):
+    for path in sorted(folder(kind).glob(f"*.{kind}.{tag(config)}.val-t4.*.partial.jsonl")):
+        sample = int(re.search(r"\\.sample(\\d+)\\.partial\\.jsonl$", path.name).group(1))
+        for line in path.read_text().splitlines():
+            try:
+                row = json.loads(line)
+                found[row["scene_seed"], sample] = row
+            except (ValueError, KeyError):
+                pass  # a line cut off by an interrupted run
+    for path in sorted(folder(kind).glob("*.json")):
         report = json.load(open(path))
-        if report.get("config") == config and len(report["episodes"]) == scenes and report["sample_seed"] in seeds:
+        if report.get("config") == config:
             found.update({(e["scene_seed"], report["sample_seed"]): e for e in report["episodes"]})
-    return found
+    wanted = set(ORDER[:scenes])
+    return {key: e for key, e in found.items() if key[0] in wanted and key[1] in seeds}
 
 
 def paired(eps, ref):
@@ -249,28 +284,33 @@ def trace_summary(variant):
 
 
 def summarize():
-    runs = {variant: load(variant, scenes, seeds) for variant, scenes, seeds in PLAN}
-    runs = {variant: eps for variant, eps in runs.items() if eps}
+    runs = {variant: (load(variant, scenes, seeds), scenes * len(seeds)) for variant, scenes, seeds in PLAN}
+    runs = {variant: run for variant, run in runs.items() if run[0]}
     if not runs:
-        print("no finished reports yet under", OUT)
+        print("no finished episodes yet under", OUT)
         return
-    base, full = runs.get("baseline"), runs.get("full")
-    print("| variant | episodes | ≥1 | ≥2 | ≥3 | 4 | mean boxes | P(≥2\\\\|≥1) | P(≥3\\\\|≥2) | goal progress | agent_s | × baseline | vs baseline (95% CI) | vs full (95% CI) |")
-    print("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
-    for variant, eps in runs.items():
+    base, full = (runs.get(name, ({}, 0))[0] for name in ("baseline", "full"))
+    print("| variant | episodes | ≥1 | ≥2 | ≥3 | 4 | mean boxes | published baseline, same episodes | difference (95% CI) | P(≥2\\\\|≥1) | P(≥3\\\\|≥2) | goal progress | agent_s | × baseline | vs full (95% CI) |")
+    print("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+    for variant, (eps, planned) in runs.items():
         placed = np.array([e["max_placed"] for e in eps.values()])
         rate = lambda k: (placed >= k).mean()  # noqa: E731
         cond = lambda k: rate(k + 1) / rate(k) if rate(k) else float("nan")  # noqa: E731
         progress = np.median([e["goal_index"] / max(e["goals"] - 1, 1) for e in eps.values()])
-        cells = [variant, str(len(eps)), *(f"{rate(k):.1%}" for k in (1, 2, 3, 4)), f"**{placed.mean():.3f}**",
-                 f"{cond(1):.1%}", f"{cond(2):.1%}", f"{progress:.2f}", f"{np.mean([e['agent_s'] for e in eps.values()]):.1f}"]
-        both = sorted(set(eps) & set(base)) if base else []
-        if both and eps is not base:
-            ratio = np.mean([eps[k]["agent_s"] for k in both]) / np.mean([base[k]["agent_s"] for k in both])
-            n, mean, low, high = paired(eps, base)
-            cells += [f"{ratio:.2f}" + (" OVER 3x" if ratio > 3 else ""), f"{mean:+.3f} ({low:+.3f} to {high:+.3f}), n={n}"]
+        cells = [variant, f"{len(eps)}/{planned}", *(f"{rate(k):.1%}" for k in (1, 2, 3, 4)), f"**{placed.mean():.3f}**"]
+        if set(eps) & set(REFERENCE):
+            n, mean, low, high = paired(eps, REFERENCE)
+            reference = np.mean([REFERENCE[k]["max_placed"] for k in eps if k in REFERENCE])
+            cells += [f"{reference:.3f}", f"{mean:+.3f} ({low:+.3f} to {high:+.3f})"]
         else:
             cells += ["", ""]
+        cells += [f"{cond(1):.1%}", f"{cond(2):.1%}", f"{progress:.2f}", f"{np.mean([e['agent_s'] for e in eps.values()]):.1f}"]
+        both = sorted(set(eps) & set(base))
+        if both and eps is not base:
+            ratio = np.mean([eps[k]["agent_s"] for k in both]) / np.mean([base[k]["agent_s"] for k in both])
+            cells.append(f"{ratio:.2f} (n={len(both)})" + (" OVER 3x" if ratio > 3 else ""))
+        else:
+            cells.append("")
         if full and eps is not full and set(eps) & set(full):
             n, mean, low, high = paired(eps, full)
             cells.append(f"{mean:+.3f} ({low:+.3f} to {high:+.3f}), n={n}")
@@ -280,18 +320,21 @@ def summarize():
     print()
     for label, value in PUBLISHED.items():
         print(f"{label}: {value}")
-    if MODE == "official" and OFFICIAL_VARIANT in runs and len(runs[OFFICIAL_VARIANT]) == 900:
-        mean = np.mean([e["max_placed"] for e in runs[OFFICIAL_VARIANT].values()])
+    if MODE == "official" and OFFICIAL_VARIANT in runs and len(runs[OFFICIAL_VARIANT][0]) == 900:
+        mean = np.mean([e["max_placed"] for e in runs[OFFICIAL_VARIANT][0].values()])
         print(f"Performance = {int(np.clip(round(10 + 10 * (mean - 1.41) / 0.3), 0, 20))}/20 if the agent_s ratio is within 3x")
+    print("episodes = finished / planned. published baseline = the course's own baseline run on the same scenes and sampler seeds")
+    print("(a different machine, so not the same random draws). x baseline = agent_s ratio to the baseline run here, same episodes.")
     print("goal progress = median of final goal_index / (goals - 1): how far along the subgoals the planner got.")
-    print("Confidence intervals are paired bootstraps over the episodes both variants ran.")
+    print("Confidence intervals are paired bootstraps over the episodes both runs have.")
     for variant in runs:
         line = trace_summary(variant)
         if line:
             print(line)
-    seconds = np.mean([e["seconds"] for eps in runs.values() for e in eps.values()])
-    print(f"average {seconds:.0f} s per episode per worker; 900 episodes at this rate with {WORKERS} workers take about "
-          f"{900 * seconds / WORKERS / 3600:.1f} h")
+    episodes = [e for eps, _ in runs.values() for e in eps.values()]
+    seconds, agent = (np.mean([e[key] for e in episodes]) for key in ("seconds", "agent_s"))
+    print(f"average {seconds:.0f} s per episode per worker, {agent:.0f} s of it in the planner; with {WORKERS} workers that is "
+          f"{seconds / WORKERS / 60:.1f} min per episode, so 900 episodes take about {900 * seconds / WORKERS / 3600:.0f} h")
 
 
 summarize()

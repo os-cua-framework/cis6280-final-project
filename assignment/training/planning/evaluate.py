@@ -160,27 +160,34 @@ def run_jobs(pool, jobs, cache=None):
     are not rerun and newly finished ones are appended as they complete."""
     if cache is None:
         return list(pool.map(run_episode, jobs)), 0
-    done = {}
-    if cache.exists():
-        for line in cache.read_text().splitlines():
-            try:
-                row = json.loads(line)
-                done[row['scene_seed']] = row
-            except (ValueError, KeyError):
-                pass  # a line cut off by an interrupted run
-    resumed, t0 = len(done), time.time()
+    done, text = {}, cache.read_text() if cache.exists() else ''
+    for line in text.splitlines():
+        try:
+            row = json.loads(line)
+            done[row['scene_seed']] = row
+        except (ValueError, KeyError):
+            pass  # a line cut off by an interrupted run
+    wanted = {job[4] for job in jobs}
+    resumed, t0, shown, fresh = len(wanted & set(done)), time.time(), 0., []
     futures = [pool.submit(run_episode, job) for job in jobs if job[4] not in done]
     cache.parent.mkdir(parents=True, exist_ok=True)
     with cache.open('a') as f:
+        if text and not text.endswith('\n'):
+            f.write('\n')
         for k, future in enumerate(as_completed(futures), 1):
             row = future.result()
             done[row['scene_seed']] = row
+            fresh.append(row)
             f.write(json.dumps(row)+'\n')
             f.flush()
-            if k % 10 == 0 or k == len(futures):
-                print(json.dumps(dict(progress=f'{len(done)}/{len(jobs)}', resumed=resumed,
-                                      mean_max_placed=round(float(np.mean([r['max_placed'] for r in done.values()])), 3),
-                                      minutes=round((time.time()-t0)/60, 1))), flush=True)
+            elapsed = time.time()-t0
+            if elapsed-shown >= 60 or k == len(futures):
+                shown = elapsed
+                mean = lambda key, rows: round(float(np.mean([r.get(key, np.nan) for r in rows])), 3)  # noqa: E731
+                print(json.dumps(dict(progress=f'{len(wanted & set(done))}/{len(jobs)}', resumed=resumed,
+                                      mean_max_placed=mean('max_placed', [done[s] for s in wanted & set(done)]),
+                                      agent_s=mean('agent_s', fresh), seconds=mean('seconds', fresh),
+                                      minutes=round(elapsed/60, 1), eta_minutes=round(elapsed/60*(len(futures)-k)/k, 1))), flush=True)
     return [done[job[4]] for job in jobs], resumed
 
 
