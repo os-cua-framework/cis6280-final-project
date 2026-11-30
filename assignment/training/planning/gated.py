@@ -42,6 +42,12 @@ it likewise replays the reference's carry of that box, from the block after its 
 it starts to set the box down. The descent to a box, the grasp, setting a box down and letting go are
 always left to ordinary samples.
 
+Trying a grasp again (`regrasp`). When a grasp has failed (the box is back in view in its place, or the
+step has waited too long), a short scripted motion returns the wrist, by its own odometry, to where the
+replayed move to that box ended, and opens the hand with the reference's letting-go blocks from the
+decoded plan; the policy then descends and grasps again from the state it started the last attempt in.
+This is the only scripted motion in the planner.
+
 World-model rollout and cost are the baseline's. The target is the reference latent one subgoal interval
 ahead of the clock (interpolated between subgoal frames), never beyond the step's last frame. When the
 reference's scene changes cannot be read from its frames, the episode runs the baseline's subgoal rule.
@@ -68,7 +74,8 @@ OPENING = .1            # mean finger step per block (raw action units) by which
 GRASP = .7              # finger travel of a run of closing (or opening) blocks that is a grasp (or a release);
                         # the reference's pre-shaping between boxes moves the fingers by 0.1-0.35
 SINKING = .3            # downward wrist step per block (raw units, 15 mm each) that counts as descending
-ORDINARY, PROMPTED, REPLAYED = 0, 1, 2  # where the executed block came from
+ORDINARY, PROMPTED, REPLAYED, SCRIPTED = 0, 1, 2, 3  # where the executed block came from
+SPEED = 3.              # wrist step per block (raw units) of the scripted return to where a grasp was started
 
 
 def finger_runs(steps, floor=.03, total=GRASP):
@@ -87,11 +94,12 @@ def finger_runs(steps, floor=.03, total=GRASP):
 class EventPlanningAgent(GoalPlanningAgent):
     def __init__(self, policy_path, device='cuda', candidates=16, tau=.25, gate=1, lookahead=1., patience=16, back=1.5,
                  attempts=2, hold=2, release=4, settle=24, prompt=0, gain=.25, handover=1., replay=0, decode=8,
-                 carry=0, lead=0, **kwargs):
+                 carry=0, lead=0, regrasp=0, **kwargs):
         self.gate, self.lookahead, self.patience, self.back = bool(gate), float(lookahead), int(patience), float(back)
         self.attempts, self.hold, self.release, self.settle = int(attempts), int(hold), int(release), int(settle)
         self.prompt, self.gain, self.handover = int(prompt), float(gain), float(handover)
         self.replay, self.decode, self.carry, self.lead = bool(replay), int(decode), bool(carry), bool(lead)
+        self.regrasp = bool(regrasp)
         self.events, self.trace, self.episode = None, [], None
         super().__init__(policy_path, device, candidates, tau, **kwargs)
 
@@ -122,6 +130,11 @@ class EventPlanningAgent(GoalPlanningAgent):
             self.since = np.zeros(WRIST)       # wrist travel since the fingers last opened, raw action units
             self.held_for = np.zeros(WRIST)    # wrist travel since the fingers last closed
             self.transits, self.carries = {}, {}
+            self.stall = 0             # decisions spent at the end of the present step, whatever the hand covers
+            self.gone = np.zeros(n)
+            self.odometer = np.zeros(WRIST)    # wrist travel since the start of the episode
+            self.anchor = None         # (box, odometer) where the last replayed move to a box ended
+            self.script, self.opening = [], []  # scripted blocks still to run; the reference's letting-go blocks
             if self.replay:
                 self._decode()
                 if self.lead and 0 in self.transits:  # start with the reference's first box: later subgoal frames then fit the scene
@@ -134,6 +147,7 @@ class EventPlanningAgent(GoalPlanningAgent):
         """Updates `taken`, `order` and `tower`; returns the boxes that are back on the table."""
         events = self.events
         gone, self.fill, self.touch = events.observe(frame)
+        self.gone = gone
         on, off = gone >= events.shown, gone <= 1-events.shown  # nan compares False: a hidden place keeps its state
         flip = np.where(self.taken, off, on)
         self.streak = np.where(flip, self.streak+1, 0)
@@ -201,10 +215,10 @@ class EventPlanningAgent(GoalPlanningAgent):
         returned = self._observe(frame)
         key, first, last = self._step()
         retry = bool(returned) and key[0] == FETCH and key[1] in returned  # taken, yet back on the table
-        if self.cursor is not None and key != self.step_key:
-            self.cursor = None  # the scene changed under the replay
         if key != self.step_key:
-            self.step_key, self.wait, self.phase = key, 0, first
+            self.cursor, self.script = None, []  # the scene changed under a replay or a scripted return
+        if key != self.step_key:
+            self.step_key, self.wait, self.stall, self.phase = key, 0, 0, first
             stretch = None
             if self.placed and key[0] == FETCH and key[1] in self.transits:
                 # From the tower to above this box the way the reference went, entering its path where the
@@ -228,15 +242,28 @@ class EventPlanningAgent(GoalPlanningAgent):
         if self.cursor is not None:
             self.phase = max(self.cursor/INTERVAL+self.shift, first)
         phase = min(self.phase+1/INTERVAL, last)
-        if key[0] != DONE and phase >= last and not retry and not self.standing and self.cursor is None:
-            # (a box being let go is not a failure)
-            self.wait += 1
-            retry = self.wait > self.patience  # the step's change did not come
+        if (key[0] != DONE and phase >= last and not retry and not self.standing and self.cursor is None
+                and not self.script):  # (a box being let go is not a failure)
+            # While the hand covers the box a grasp may be under way: only decisions that show the box still in
+            # its place count towards `patience`. Four times that at the end of the step is too long either way.
+            busy = key[0] == FETCH and not self.gone[key[1]] <= 1-self.events.shown
+            self.stall += 1
+            self.wait = 0 if busy else self.wait+1
+            retry = self.wait > self.patience or self.stall > 4*self.patience  # the step's change did not come
         if retry:  # try the step again, or give the box up
-            self.wait = 0
+            self.wait = self.stall = 0
             self.tries[key] = self.tries.get(key, 0)+1
             if self.tries[key] > self.attempts:
                 (self.lost if key[0] == PLACE else self.skipped).add(key[1])
+            elif self.regrasp and key[0] == FETCH and self.anchor is not None and self.anchor[0] == key[1]:
+                # Back to where the replayed move ended above this box, then open the hand the way the reference
+                # lets go: the state from which the policy started its last attempt.
+                move = self.anchor[1]-self.odometer
+                blocks = max(int(np.ceil(np.abs(move).max()/SPEED)), 1)
+                step = np.zeros((STRIDE, RAW_ACTION_DIM), np.float32)
+                step[:, :WRIST] = move/blocks/STRIDE
+                self.script, self.queue = [step.copy() for _ in range(blocks)]+list(self.opening), []
+                phase = max(last-1., first)
             else:
                 phase = max(last-self.back, first)
         self.phase, self.last = phase, last
@@ -262,6 +289,11 @@ class EventPlanningAgent(GoalPlanningAgent):
         raw = np.clip(self.plan.cpu().numpy()*self.a_std+self.a_mean, -1, 1).reshape(-1, STRIDE, RAW_ACTION_DIM).sum(1)
         wrist, fingers = raw[:, :WRIST], raw[:, WRIST:].mean(1)
         lets_go, takes = finger_runs(-fingers), finger_runs(fingers)
+        if lets_go:  # the reference opening its hand, without the little wrist motion that goes with it
+            blocks = np.clip(self.plan[lets_go[0][0]:lets_go[0][1]].cpu().numpy()*self.a_std+self.a_mean, -1, 1)
+            blocks = blocks.reshape(-1, STRIDE, RAW_ACTION_DIM)
+            blocks[:, :, :WRIST] = 0
+            self.opening = list(blocks)
         stop = next((begin for begin, _ in takes if begin < INTERVAL*(events.pick_times[0]+1)), None)
         while stop and wrist[stop-1, 2] < -SINKING:  # from the start pose to above the reference's first box
             stop -= 1
@@ -307,13 +339,17 @@ class EventPlanningAgent(GoalPlanningAgent):
         self.history = (self.history+[(z-self.z_mean)/self.z_std])[-self.policy.cfg.context:]
         goal = self._goal(self._schedule(frame))
         best_cost = median_cost = float('nan')
-        if self.cursor is not None:  # on the way to the next box: the reference's own move
+        arrived = False
+        if self.script:  # back above the box and open-handed after a failed grasp
+            self.queue, self.prompted = [self.script.pop(0)], SCRIPTED
+        elif self.cursor is not None:  # on the way to the next box or to the tower: the reference's own move
             chunk = self.plan[self.cursor:self.cursor+1]
             raw = np.clip(chunk.cpu().numpy()*self.a_std+self.a_mean, -1, 1)
             self.queue, self.prompted = list(raw.reshape(-1, STRIDE, RAW_ACTION_DIM)), REPLAYED
             self.cursor += 1
             if self.cursor >= self.until:
                 self.cursor, self.phase = None, self.until/INTERVAL+self.shift
+                arrived = self.step_key[0] == FETCH
         elif not self.queue:
             pctx = [self.history[0]]*(self.policy.cfg.context-len(self.history))+self.history
             n = self.candidates
@@ -351,6 +387,9 @@ class EventPlanningAgent(GoalPlanningAgent):
         fingers = block[:, WRIST:].sum(0).mean()
         self.since = np.zeros(WRIST) if fingers < -OPENING else self.since+block[:, :WRIST].sum(0)
         self.held_for = np.zeros(WRIST) if fingers > OPENING else self.held_for+block[:, :WRIST].sum(0)
+        self.odometer = self.odometer+block[:, :WRIST].sum(0)
+        if arrived:
+            self.anchor = (self.step_key[1], self.odometer.copy())
         if os.environ.get(TRACE_ENV):
             self.trace.append((self.phase, self.target, self.step_key[0], self.step_key[1], int(self.taken.sum()),
                                len(self.tower), len(self.lost)+len(self.skipped), self.wait, self.fill, best_cost, median_cost,

@@ -1,0 +1,223 @@
+"""Tracking the reference through the frozen policy (evaluate.py --kind track).
+
+The subgoal frames show a reference run of the same scene every 80 steps. Three observations make it
+possible to follow that run closely with the frozen models:
+
+1. Decoding. Conditioned on subgoal frame m instead of the current frame, the frozen policy outputs what
+   the reference did in the 80 steps after that frame. Among `decode` samples the world model picks the one
+   whose predicted latent lands closest to frame m+1. Chaining these gives the reference's actions block
+   by block (wrist steps within about a centimetre per interval, and clearly visible finger closings and
+   openings). Executed open loop the chain drifts and fails.
+
+2. Registration. The drift is removed with the camera. In both views the white hand is easy to segment;
+   the centroid of its pixels is a 4-number image position of the hand. Before every grasp and every
+   release of the reference, the wrist is servoed until the hand's image position equals the reference's:
+   first at the last subgoal frame before the fingers move, then once more at the block where they start
+   to move, against the next subgoal frame minus the few decoded wrist steps in between. The
+   pixel-to-wrist map is fitted by least squares from the wrist steps commanded so far and the image
+   positions the camera then showed (plus the reference's own decoded steps and frames). This servo is a
+   scripted controller driven by the camera; it only moves the wrist.
+
+3. Checking. Whether a box has really left its place on the table is read from the camera
+   (`progress.SceneEvents`). If the reference's grasp of a box was replayed and the box is still there,
+   the fingers are set back to the reference's finger pose at the registration frame (by the agent's own
+   finger odometry), the wrist is registered again and the grasp is replayed, up to `attempts` times.
+
+Only the episode's own first frame, subgoal frames and camera frames are used, with the frozen policy and
+world model. If the decoded plan does not show a grasp, the episode runs the baseline planner.
+"""
+import os
+from pathlib import Path
+
+import numpy as np
+import torch
+
+from assignment.training.data.cache import RAW_ACTION_DIM, STRIDE
+from assignment.training.planning.agent import GoalPlanningAgent
+from assignment.training.planning.gated import INTERVAL, TRACE_ENV, WRIST, finger_runs
+from assignment.training.planning.progress import SceneEvents, hand_mask
+
+TRACE_FIELDS = ('cursor', 'mode', 'error_px', 'corrections', 'grasp', 'tries', 'gone')
+REPLAY, REGISTER, FINGERS, BASELINE = 0, 1, 2, 3
+
+
+def hand_position(frame, least=30, margin=2):
+    """Image position of the hand: centroid (x, y) of its pixels in the left and in the right view; nan for a
+    view in which the hand is barely visible or cut by the image border."""
+    mask = hand_mask(frame, 0)
+    half = mask.shape[1]//2
+    out = []
+    for left in (0, half):
+        ys, xs = np.nonzero(mask[:, left:left+half])
+        cut = len(xs) and (xs.min() < margin or xs.max() >= half-margin or ys.min() < margin or ys.max() >= mask.shape[0]-margin)
+        out += [xs.mean(), ys.mean()] if len(xs) >= least and not cut else [np.nan, np.nan]
+    return np.array(out)
+
+
+class ReferenceTrackingAgent(GoalPlanningAgent):
+    def __init__(self, policy_path, device='cuda', candidates=16, tau=.25, decode=16, tolerance=.7, corrections=8, gain=.8,
+                 speed=3., attempts=2, check=12, register=1, ahead=12, ahead_release=0, **kwargs):
+        self.decode, self.tolerance, self.corrections = max(int(decode), 1), float(tolerance), int(corrections)
+        self.gain, self.speed, self.attempts, self.check, self.register = float(gain), float(speed), int(attempts), int(check), bool(register)
+        self.ahead, self.ahead_release = int(ahead), int(ahead_release)
+        self.plan, self.trace, self.episode = None, [], None
+        super().__init__(policy_path, device, candidates, tau, **kwargs)
+
+    def reset(self, goal_frames=None, init_frame=None, seed=None):
+        self._write_trace()
+        super().reset(goal_frames, init_frame, seed)
+        self.trace, self.episode, self.plan = [], seed, None
+        if self.goals is None:
+            return
+        frames = [np.asarray(init_frame)]+list(np.asarray(goal_frames))
+        path = torch.cat([self._encode(frames[0][None]), self.goals])
+        # The reference's actions, read off its frames. Its own random numbers, so that decoding does not
+        # change what the baseline planner would sample in an episode that falls back to it.
+        generator = torch.Generator(self.device).manual_seed(int(seed or 0)+7919)
+        latents = (path-self.z_mean)/self.z_std
+        chunks = []
+        with torch.no_grad():
+            for i in range(len(self.goals)):
+                context = latents[i][None, None].expand(self.decode, self.policy.cfg.context, -1)
+                samples = self.policy.sample(context, INTERVAL, self.n_steps, self.lag, generator)
+                with self._autocast():
+                    pred = self.encoder.rollout(path[i][None, None].expand(self.decode, 1, -1),
+                                                self.encoder.action_encoder(samples), INTERVAL)
+                chunks.append(samples[int((pred[:, -1].float()-path[i+1]).square().sum(-1).argmin())])
+        raw = np.clip(torch.cat(chunks).cpu().numpy()*self.a_std+self.a_mean, -1, 1).reshape(-1, STRIDE, RAW_ACTION_DIM)
+        steps = raw.sum(1)
+        fingers = steps[:, WRIST:].mean(1)
+        grasps, releases = finger_runs(fingers), finger_runs(-fingers)
+        if not grasps:
+            return  # nothing to track: the baseline planner runs this episode
+        self.plan = raw
+        self.grasps = grasps
+        self.finger_pose = np.concatenate([np.zeros((1, RAW_ACTION_DIM-WRIST)), np.cumsum(steps[:, WRIST:], 0)])  # before block b
+        self.wrist_pose = np.concatenate([np.zeros((1, WRIST)), np.cumsum(steps[:, :WRIST], 0)])
+        self.reference = np.array([hand_position(f) for f in frames])
+        # Where to register, as {block: subgoal frame}: at the last subgoal frame before each grasp and each
+        # release, and again at the block where the fingers start to move, against the next subgoal frame if
+        # that one is at most `ahead` blocks later (the decoded wrist steps in between are subtracted).
+        self.stops = {}
+        usable = ~np.isnan(self.reference).any(1)
+        for ahead, runs in ((self.ahead, grasps), (self.ahead_release, releases)):
+            for begin, _ in (runs if self.register else []):
+                before, after = begin//INTERVAL, -(-begin//INTERVAL)
+                if usable[before]:
+                    self.stops[INTERVAL*before] = before
+                if after != before and after < len(usable) and usable[after] and INTERVAL*after-begin <= ahead:
+                    self.stops[begin] = after
+        events = SceneEvents(frames[0], np.asarray(goal_frames))
+        self.events = events if events.ok and len(events.pick_times) == len(grasps) else None
+        self.cursor, self.mode, self.done = 0, REPLAY, set()
+        self.odometer, self.fingers = np.zeros(WRIST), np.zeros(RAW_ACTION_DIM-WRIST)
+        self.moves, self.seen = [], []  # wrist odometer and hand image position at every decision
+        self.count = self.grasp = 0
+        self.error, self.tries, self.gone = float('nan'), {}, float('nan')
+        self.streak = 0
+
+    # ------------------------------------------------------------------ registration
+
+    def _map(self):
+        """Pixels of hand motion per raw wrist unit, least squares over pairs of decisions a few blocks apart
+        and over consecutive reference frames (their wrist steps are the decoded ones, so they count half)."""
+        moves, seen = np.array(self.moves), np.array(self.seen)
+        ok = ~np.isnan(seen).any(1)
+        rows = [(moves[b]-moves[a], seen[b]-seen[a]) for a in range(len(moves)) for b in range(a+2, min(a+6, len(moves)))
+                if ok[a] and ok[b]]
+        valid = ~np.isnan(self.reference).any(1)
+        for m in range(len(self.reference)-1):
+            if valid[m] and valid[m+1] and INTERVAL*(m+1) < len(self.wrist_pose):
+                rows.append((.5*(self.wrist_pose[INTERVAL*(m+1)]-self.wrist_pose[INTERVAL*m]), .5*(self.reference[m+1]-self.reference[m])))
+        wrist, pixels = np.array([r[0] for r in rows]), np.array([r[1] for r in rows])
+        return np.linalg.lstsq(wrist.T@wrist+1e-3*np.eye(WRIST), wrist.T@pixels, rcond=None)[0]  # (3, 4)
+
+    def _correct(self, position):
+        """One wrist block towards where the reference's hand is at the cursor, or None when it is there."""
+        pixels = self._map()
+        frame = self.stops[self.cursor]
+        ahead = self.wrist_pose[min(INTERVAL*frame, len(self.wrist_pose)-1)]-self.wrist_pose[self.cursor]  # reference moves on by this
+        error = self.reference[frame]-ahead@pixels-position
+        self.error = float(np.abs(error).max()) if not np.isnan(error).any() else float('nan')
+        if not self.error >= self.tolerance or self.count >= self.corrections:  # reached, hand not visible, or enough tries
+            return None
+        move = np.clip(self.gain*np.linalg.lstsq(pixels.T, error, rcond=None)[0], -self.speed, self.speed)
+        block = np.zeros((STRIDE, RAW_ACTION_DIM), np.float32)
+        block[:, :WRIST] = move/STRIDE
+        self.count += 1
+        return block
+
+    def _set_fingers(self):
+        """One block towards the reference's finger pose at the cursor, or None when the fingers are there."""
+        gap = self.finger_pose[self.cursor]-self.fingers
+        if np.abs(gap).max() < .05:
+            return None
+        block = np.zeros((STRIDE, RAW_ACTION_DIM), np.float32)
+        block[:, WRIST:] = np.clip(gap/STRIDE, -1, 1)
+        return block
+
+    # ------------------------------------------------------------------ checking
+
+    def _failed(self, frame):
+        """After the grasp just replayed: is its box still in view in its place? Then go back for it."""
+        if self.grasp >= len(self.grasps) or self.cursor != self.grasps[self.grasp][1]+self.check:
+            return False
+        box, self.grasp = self.grasp, self.grasp+1
+        if self.events is None:
+            return False
+        self.gone = float(self.events.observe(frame)[0][box])
+        if not self.gone <= 1-self.events.shown or self.tries.get(box, 0) >= self.attempts:
+            return False
+        self.tries[box] = self.tries.get(box, 0)+1
+        self.grasp = box
+        self.cursor = INTERVAL*(self.grasps[box][0]//INTERVAL)
+        self.done -= {self.cursor, self.grasps[box][0]}
+        return True
+
+    # ------------------------------------------------------------------ control loop
+
+    @torch.no_grad()
+    def step(self, frame):
+        if self.goals is None:
+            raise RuntimeError('Call agent.reset(goal_frames, init_frame) before step().')
+        if self.plan is None:
+            return super().step(frame)
+        position = hand_position(frame)
+        self.moves.append(self.odometer.copy())
+        self.seen.append(position)
+        block = None
+        if self.mode == REPLAY and self._failed(frame):
+            self.mode = FINGERS
+        if self.mode == FINGERS:
+            block = self._set_fingers()
+            if block is None:
+                self.mode = REPLAY
+        if self.mode == REPLAY and self.cursor in self.stops and self.cursor not in self.done:
+            self.mode, self.count = REGISTER, 0
+        if self.mode == REGISTER:
+            block = self._correct(position)
+            if block is None:
+                self.mode = REPLAY
+                self.done.add(self.cursor)
+        if block is None:
+            if self.cursor < len(self.plan):
+                block = self.plan[self.cursor].copy()
+                self.cursor += 1
+            else:
+                block = np.zeros((STRIDE, RAW_ACTION_DIM), np.float32)  # the reference is over: hold still
+        self.odometer = self.odometer+block[:, :WRIST].sum(0)
+        self.fingers = self.fingers+block[:, WRIST:].sum(0)
+        self.index = min(self.cursor//INTERVAL, len(self.goals)-1)
+        if os.environ.get(TRACE_ENV):
+            self.trace.append((self.cursor, self.mode, self.error, self.count, self.grasp, sum(self.tries.values()), self.gone))
+            if len(self.trace) % 20 == 0:
+                self._write_trace(keep=True)
+        return block
+
+    def _write_trace(self, keep=False):
+        out, trace = os.environ.get(TRACE_ENV), self.trace
+        if not keep:
+            self.trace = []
+        if out and trace:
+            Path(out).mkdir(parents=True, exist_ok=True)
+            np.save(Path(out)/f'{self.episode}.npy', np.asarray(trace, np.float32))

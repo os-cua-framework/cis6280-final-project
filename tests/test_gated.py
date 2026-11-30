@@ -228,6 +228,44 @@ class Gated(unittest.TestCase):
         self.run_schedule(agent, [scene((0, 0, 1, 1), 1, (60, 120))], reset=False)   # another box left the table
         self.assertIsNone(agent.cursor)
 
+    def test_a_grasp_under_way_is_not_interrupted(self):
+        agent = self.agent(patience=4, back=.5)
+        covered = scene(hand=(SPOTS[0][0]-2, SPOTS[0][1]-4))                  # the hand hides the first box
+        phases = [p for p, _ in self.run_schedule(agent, [covered]*34)]
+        self.assertEqual(phases[15:31], [1.]*16)                               # no retry after `patience` ...
+        self.assertEqual((phases[31], agent.tries), (.5, {(0, 0): 1}))         # ... only after four times that
+        seen = [p for p, _ in self.run_schedule(agent, [covered]*18+[scene(hand=(8, 80))]*6)]
+        self.assertEqual(seen[18:22], [1.]*4)                                  # the box in view in its place: `patience` counts
+        self.assertEqual(seen[22], .5)
+
+    def test_regrasp_returns_and_opens_the_hand(self):
+        from assignment.training.planning.gated import FETCH, ORDINARY, SCRIPTED
+        agent = self.agent(replay=1, decode=2, hold=1, regrasp=1, patience=2)
+        init, goals = reference()
+        agent.reset(goals, init, 0)
+        agent.transits = {1: (48, 51, np.cumsum(np.ones((3, 3)), 0))}
+        agent.opening = [np.full((5, 25), -.05, np.float32)]*2
+        placed = scene((0, 1, 1, 1), 1, (10, 120))
+        self.run_schedule(agent, [scene((0, 1, 1, 1), 0, (60, 120))]+[placed]*3, reset=False)   # taken, placed, replayed
+        self.assertEqual((agent.cursor, agent.anchor[0]), (None, 1))
+        np.testing.assert_allclose(agent.anchor[1], agent.odometer)
+        agent.phase = 5-1/16                                                   # just before the frame of the grasp
+        self.run_schedule(agent, [placed]*2, reset=False)                      # the box stays in view in its place
+        self.assertEqual((agent.prompted, len(agent.script), agent.tries), (ORDINARY, 0, {}))
+        away = agent.odometer.copy()
+        blocks = []
+        for _ in range(8):
+            blocks.append(agent.step(placed))
+            if agent.prompted != SCRIPTED:
+                break
+        scripted = blocks[:-1]
+        self.assertEqual((agent.tries, len(scripted) >= 3), ({(FETCH, 1): 1}, True))
+        back = sum(b[:, :3].sum(0) for b in scripted[:-2])
+        np.testing.assert_allclose(away+back, agent.anchor[1], atol=1e-5)      # the wrist is back where the replay ended
+        for b in scripted[-2:]:
+            np.testing.assert_array_equal(b, agent.opening[0])                 # then the reference's letting go
+        self.assertEqual(agent.step_key, (FETCH, 1))
+
     def test_trace(self):
         from assignment.training.planning.gated import TRACE_ENV, TRACE_FIELDS
         with tempfile.TemporaryDirectory() as out:

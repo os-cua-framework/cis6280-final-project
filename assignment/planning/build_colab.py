@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-EMBED = [f'assignment/training/planning/{name}.py' for name in ('planner', 'progress', 'gated', 'evaluate')]
+EMBED = [f'assignment/training/planning/{name}.py' for name in ('planner', 'progress', 'gated', 'tracking', 'evaluate')]
 
 INTRO = '''# Planning track: reference-paced latent MPC
 

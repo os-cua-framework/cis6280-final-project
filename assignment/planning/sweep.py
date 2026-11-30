@@ -36,11 +36,15 @@ PUBLISHED = 'checkpoints/eval/planning-val300/goal-candidates16-tau0.25.sample{}
 FULL = {'candidates': 32, 'generate': 16, 'execute': 1, 'track': 'phase', 'clock': 1.0, 'slack': 1.5, 'keep': 4, 'idle': 20}
 VARIANTS = {
     'baseline': ('goal', {'candidates': 16, 'generate': 16, 'execute': 1, 'tau': 0.25}),
+    'track': ('track', {'candidates': 16, 'generate': 16, 'execute': 1, 'tau': 0.25, 'decode': 16}),  # decoded reference + camera registration
+    'track-blind': ('track', {'candidates': 16, 'generate': 16, 'execute': 1, 'tau': 0.25, 'decode': 16, 'register': 0}),  # no registration
     'gated': ('event', {'candidates': 16, 'generate': 16, 'execute': 1, 'tau': 0.25}),  # baseline + event-gated schedule
     'prompted': ('event', {'candidates': 16, 'generate': 16, 'execute': 1, 'tau': 0.25, 'prompt': 8}),  # + reference-prompted candidates
     'replay': ('event', {'candidates': 16, 'generate': 16, 'execute': 1, 'tau': 0.25, 'replay': 1}),  # + decoded move to the next box
     'lead': ('event', {'candidates': 16, 'generate': 16, 'execute': 1, 'tau': 0.25, 'replay': 1, 'lead': 1}),  # + decoded move to the first box
     'carry': ('event', {'candidates': 16, 'generate': 16, 'execute': 1, 'tau': 0.25, 'replay': 1, 'lead': 1, 'carry': 1}),  # + decoded carry
+    'regrasp': ('event', {'candidates': 16, 'generate': 16, 'execute': 1, 'tau': 0.25, 'replay': 1, 'lead': 1, 'carry': 1,
+                          'regrasp': 1}),  # + return and reopen after a failed grasp
     'full': ('phase', FULL),
     # ablations: one change each
     'no-clock': ('phase', {**FULL, 'clock': 0.0}),           # the schedule can freeze when the agent falls behind
@@ -75,7 +79,8 @@ def variant(name):
 
 def folder(out, kind):
     """<out>/<kind>-<hash of the agent code>: after a code change nothing resumes from stale episodes."""
-    files = [PLANNING/'agent.py']+{'phase': [PLANNING/'planner.py'], 'event': [PLANNING/'gated.py', PLANNING/'progress.py']}.get(kind, [])
+    extra = {'phase': ['planner.py'], 'event': ['gated.py', 'progress.py'], 'track': ['tracking.py', 'gated.py', 'progress.py']}
+    files = [PLANNING/'agent.py']+[PLANNING/name for name in extra.get(kind, [])]
     return out/f"{kind}-{hashlib.sha1(b''.join(f.read_bytes() for f in files)).hexdigest()[:8]}"
 
 

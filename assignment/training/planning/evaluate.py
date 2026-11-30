@@ -27,7 +27,7 @@ import numpy as np
 
 _worker = {}
 _goals = {}
-GOAL_KINDS = ('goal', 'phase', 'event')
+GOAL_KINDS = ('goal', 'phase', 'event', 'track')
 
 
 def summarize(results, target):
@@ -95,6 +95,9 @@ def make_agent(kind, checkpoint, world_model, config):
         elif kind == 'event':
             from assignment.training.planning.gated import EventPlanningAgent
             _worker[key] = EventPlanningAgent(checkpoint, agent_device(), **kwargs)
+        elif kind == 'track':
+            from assignment.training.planning.tracking import ReferenceTrackingAgent
+            _worker[key] = ReferenceTrackingAgent(checkpoint, agent_device(), **kwargs)
         else:
             raise ValueError(kind)
     return _worker[key]
