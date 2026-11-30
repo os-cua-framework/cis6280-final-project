@@ -1,0 +1,16 @@
+=== track: python -m assignment.training.planning.evaluate checkpoints/policy/df-smwm-c1-sigma04/policy.pt --world-model checkpoints/jepa/smwm-c3/model.pt --kind track --goals dataset/goals/scripted-val300-every80/goals.npz --scenes 150 --target-count 4 --horizon 1795 --sample-seeds 0 --configs '{"candidates":16,"generate":16,"execute":1,"tau":0.25,"decode":16}' --gpus 0 --workers 8 --videos 16 --out-dir 'C:\cis6280\outputs\sweep\track-317527b0' --resume
+{"progress": "26/150", "resumed": 0, "mean_max_placed": 2.077, "agent_s": 0.781, "seconds": 9.358, "minutes": 1.2, "eta_minutes": 5.7}
+{"progress": "61/150", "resumed": 0, "mean_max_placed": 2.0, "agent_s": 0.785, "seconds": 8.884, "minutes": 2.2, "eta_minutes": 3.2}
+{"progress": "99/150", "resumed": 0, "mean_max_placed": 1.949, "agent_s": 0.8, "seconds": 8.992, "minutes": 3.2, "eta_minutes": 1.7}
+{"progress": "137/150", "resumed": 0, "mean_max_placed": 1.876, "agent_s": 0.797, "seconds": 8.985, "minutes": 4.2, "eta_minutes": 0.4}
+{"progress": "150/150", "resumed": 0, "mean_max_placed": 1.9, "agent_s": 0.792, "seconds": 8.996, "minutes": 4.6, "eta_minutes": 0.0}
+{"policy": "checkpoints\\policy\\df-smwm-c1-sigma04\\policy.pt", "config": {"candidates": 16, "generate": 16, "execute": 1, "tau": 0.25, "decode": 16}, "sample_seed": 0, "episodes": 150, "success": 0.06666666666666667, "reached": {"placed>=1": 0.88, "placed>=2": 0.62, "placed>=3": 0.3, "placed>=4": 0.1}, "max_placed_hist": {"0": 18, "1": 39, "2": 48, "3": 30, "4": 15}, "grasped": 1.0, "lifted": 0.96, "mean_steps_success": 1579.1, "ground_fall_episodes": 0.06666666666666667, "mean_max_placed": 1.9, "wall_s": 274.3}
+| variant | episodes | ≥1 | ≥2 | ≥3 | 4 | mean boxes | published baseline, same episodes | difference (95% CI) | P(≥2\|≥1) | P(≥3\|≥2) | agent_s | × baseline | vs track (95% CI) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| track | 150/150 | 88.0% | 62.0% | 30.0% | 10.0% | **1.900** | 1.460 | +0.440 (+0.200 to +0.667) | 70.5% | 48.4% | 0.8 |  |  |
+
+Published: one sample, no goal 1.27; baseline planner 1.41 (300 scenes x seeds 0, 2, 3).
+published baseline = the course's baseline run on the same scenes and sampler seeds (another machine, so not the same
+random draws). x baseline = agent_s ratio to the baseline run here on the same episodes; it only means something when
+both ran with the same number of workers. Confidence intervals are paired bootstraps over shared episodes.
+exit=0

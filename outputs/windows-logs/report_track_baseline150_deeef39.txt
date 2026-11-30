@@ -1,0 +1,9 @@
+| variant | episodes | ≥1 | ≥2 | ≥3 | 4 | mean boxes | published baseline, same episodes | difference (95% CI) | P(≥2\|≥1) | P(≥3\|≥2) | agent_s | × baseline | vs track (95% CI) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| track | 150/150 | 88.0% | 62.0% | 30.0% | 10.0% | **1.900** | 1.460 | +0.440 (+0.200 to +0.667) | 70.5% | 48.4% | 0.8 | 0.00 (n=150) |  |
+| baseline | 150/150 | 88.0% | 56.0% | 9.3% | 0.0% | **1.533** | 1.460 | +0.073 (-0.107 to +0.240) | 63.6% | 16.7% | 178.5 |  | -0.367 (-0.574 to -0.153), n=150 |
+
+Published: one sample, no goal 1.27; baseline planner 1.41 (300 scenes x seeds 0, 2, 3).
+published baseline = the course's baseline run on the same scenes and sampler seeds (another machine, so not the same
+random draws). x baseline = agent_s ratio to the baseline run here on the same episodes; it only means something when
+both ran with the same number of workers. Confidence intervals are paired bootstraps over shared episodes.
