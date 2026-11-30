@@ -20,3 +20,6 @@ The .log files are stdout+stderr of sweep.py with PYTHONIOENCODING=utf-8; the la
 | unittest_d3f8fb6.log | same three test modules (31 OK) | d3f8fb6 |
 | replay48_w8.log | sweep.py run replay --scenes 48 --workers 8 --trace --videos 8 (folder event-3ef43048) | d3f8fb6 |
 | report_replay_baseline48_d3f8fb6.txt | sweep.py report replay baseline --scenes 48 | d3f8fb6 |
+| unittest_71e4a9f.log | same three test modules (31 OK) | 71e4a9f |
+| carry48_w8.log | sweep.py run carry --scenes 48 --workers 8 --trace --videos 8 (folder event-fd1f802b) | 71e4a9f |
+| report_carry_baseline48_71e4a9f.txt | sweep.py report carry baseline --scenes 48 | 71e4a9f |
