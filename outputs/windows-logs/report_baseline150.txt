@@ -1,0 +1,3 @@
+| variant | episodes | ≥1 | ≥2 | ≥3 | 4 | mean boxes | published baseline, same episodes | difference (95% CI) | P(≥2\|≥1) | P(≥3\|≥2) | agent_s | × baseline | vs baseline (95% CI) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| baseline | 150/150 | 88.0% | 56.0% | 9.3% | 0.0% | **1.533** | 1.460 | +0.073 (-0.107 to +0.240) | 63.6% | 16.7% | 178.5 |  |  |

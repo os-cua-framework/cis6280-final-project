@@ -23,3 +23,5 @@ The .log files are stdout+stderr of sweep.py with PYTHONIOENCODING=utf-8; the la
 | unittest_71e4a9f.log | same three test modules (31 OK) | 71e4a9f |
 | carry48_w8.log | sweep.py run carry --scenes 48 --workers 8 --trace --videos 8 (folder event-fd1f802b) | 71e4a9f |
 | report_carry_baseline48_71e4a9f.txt | sweep.py report carry baseline --scenes 48 | 71e4a9f |
+| baseline150_w8.log | sweep.py run baseline --scenes 150 --workers 8 (48 resumed from cache, 102 new; folder goal-9ed5bc44) | 71e4a9f (agent.py unchanged since 838e3f6) |
+| report_baseline150.txt | sweep.py report baseline --scenes 150 (first 3 lines) | 71e4a9f |
