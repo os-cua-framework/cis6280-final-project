@@ -35,8 +35,12 @@ prediction lands closest to the next subgoal frame gives the reference's actions
 when its fingers close and open. After a placement the planner replays the stretch of that plan that
 takes the hand from the tower to above the next box (from the block after the reference let go, to the
 block where its final descent to the box begins), starting at the point of the stretch that matches how
-far the hand has already moved since its own fingers opened. The descent, the grasp and the placement
-are again left to ordinary samples.
+far the hand has already moved since its own fingers opened. With `lead`, the episode starts the same way,
+with the reference's move from the start pose to above its first box, so that the boxes are taken in the
+reference's order and its later frames show the scene as it is. With `carry`, once a box has left the table
+it likewise replays the reference's carry of that box, from the block after its grasp to the block where
+it starts to set the box down. The descent to a box, the grasp, setting a box down and letting go are
+always left to ordinary samples.
 
 World-model rollout and cost are the baseline's. The target is the reference latent one subgoal interval
 ahead of the clock (interpolated between subgoal frames), never beyond the step's last frame. When the
@@ -59,7 +63,8 @@ TRACE_FIELDS = ('phase', 'target', 'step', 'box', 'taken', 'tower', 'given_up', 
                 'touch')
 CLEAR = 2   # hand pixels next to the tower's boxes at or below which the hand counts as off the tower
 WRIST = 3   # the first three action dimensions move the wrist; the rest are finger joints
-OPENING = .1            # mean finger step per block (raw action units) by which the executed block opens the hand
+OPENING = .1            # mean finger step per block (raw action units) by which an executed block opens (or, with
+                        # the other sign, closes) the hand
 GRASP = .7              # finger travel of a run of closing (or opening) blocks that is a grasp (or a release);
                         # the reference's pre-shaping between boxes moves the fingers by 0.1-0.35
 SINKING = .3            # downward wrist step per block (raw units, 15 mm each) that counts as descending
@@ -82,11 +87,11 @@ def finger_runs(steps, floor=.03, total=GRASP):
 class EventPlanningAgent(GoalPlanningAgent):
     def __init__(self, policy_path, device='cuda', candidates=16, tau=.25, gate=1, lookahead=1., patience=16, back=1.5,
                  attempts=2, hold=2, release=4, settle=24, prompt=0, gain=.25, handover=1., replay=0, decode=8,
-                 **kwargs):
+                 carry=0, lead=0, **kwargs):
         self.gate, self.lookahead, self.patience, self.back = bool(gate), float(lookahead), int(patience), float(back)
         self.attempts, self.hold, self.release, self.settle = int(attempts), int(hold), int(release), int(settle)
         self.prompt, self.gain, self.handover = int(prompt), float(gain), float(handover)
-        self.replay, self.decode = bool(replay), int(decode)
+        self.replay, self.decode, self.carry, self.lead = bool(replay), int(decode), bool(carry), bool(lead)
         self.events, self.trace, self.episode = None, [], None
         super().__init__(policy_path, device, candidates, tau, **kwargs)
 
@@ -111,11 +116,16 @@ class EventPlanningAgent(GoalPlanningAgent):
             self.on = self.off = 0     # consecutive frames that show the box in the hand on the tower / the last one off it
             self.stood = self.touch = 0  # consecutive frames with the box at the tower; hand pixels next to the tower
             self.placed = False        # a box has just been counted as placed: the hand is at the tower
+            self.took = None           # the box that has just been counted as taken: it is in the hand
             self.cursor, self.until = None, 0  # block of the decoded plan being replayed, and where the replay ends
+            self.shift = 0.            # reference time of the present step minus that of the replayed stretch
             self.since = np.zeros(WRIST)       # wrist travel since the fingers last opened, raw action units
-            self.transits = {}
+            self.held_for = np.zeros(WRIST)    # wrist travel since the fingers last closed
+            self.transits, self.carries = {}, {}
             if self.replay:
                 self._decode()
+                if self.lead and 0 in self.transits:  # start with the reference's first box: later subgoal frames then fit the scene
+                    self.cursor, self.until = 0, self.transits[0][1]
             self.tries = {}
 
     # ------------------------------------------------------------------ what the camera shows
@@ -131,6 +141,7 @@ class EventPlanningAgent(GoalPlanningAgent):
         returned = [int(j) for j in np.flatnonzero(ready & self.taken)]
         for j in np.flatnonzero(ready & ~self.taken):
             self.order.append(int(j))
+            self.took = int(j)
         self.taken = np.where(ready, ~self.taken, self.taken)
         self.streak[ready] = 0
         for j in returned:
@@ -194,17 +205,28 @@ class EventPlanningAgent(GoalPlanningAgent):
             self.cursor = None  # the scene changed under the replay
         if key != self.step_key:
             self.step_key, self.wait, self.phase = key, 0, first
+            stretch = None
             if self.placed and key[0] == FETCH and key[1] in self.transits:
                 # From the tower to above this box the way the reference went, entering its path where the
                 # hand's own travel since it let go fits best.
-                start, stop, travel = self.transits[key[1]]
-                gap = np.linalg.norm(np.concatenate([np.zeros((1, WRIST)), travel])-self.since, axis=1)
+                stretch, done, self.shift = self.transits[key[1]], self.since, 0.
+            elif (self.carry and self.took == key[1] and key[0] == PLACE and key[1] in self.carries
+                    and len(self.tower) <= key[1]):
+                # With the box from its place to above the tower the way the reference carried this box,
+                # entering where the hand's travel since it closed fits best; only while the tower holds no
+                # more boxes than the reference's did then, so that its travel height clears it. The
+                # reference set this box down in the interval before frame place_times+1; this step ends at `last`.
+                stretch, done = self.carries[key[1]], self.held_for
+                self.shift = last-(self.events.place_times[key[1]]+1.)
+            if stretch is not None:
+                start, stop, travel = stretch
+                gap = np.linalg.norm(np.concatenate([np.zeros((1, WRIST)), travel])-done, axis=1)
                 self.cursor, self.until, self.queue = start+int(gap.argmin()), stop, []
                 if self.cursor >= self.until:
                     self.cursor = None  # the hand is already as far as the stretch goes
-        self.placed = False
+        self.placed, self.took = False, None
         if self.cursor is not None:
-            self.phase = self.cursor/INTERVAL
+            self.phase = max(self.cursor/INTERVAL+self.shift, first)
         phase = min(self.phase+1/INTERVAL, last)
         if key[0] != DONE and phase >= last and not retry and not self.standing and self.cursor is None:
             # (a box being let go is not a failure)
@@ -223,8 +245,9 @@ class EventPlanningAgent(GoalPlanningAgent):
         return self.target
 
     def _decode(self):
-        """The reference's actions read off its frames with the frozen policy, and from them, for every box
-        but the reference's first, the blocks that take the hand from the tower to above that box."""
+        """The reference's actions read off its frames with the frozen policy, and from them, for every box, the
+        blocks that take the hand above it (from the start pose for the reference's first box, from the tower
+        for the others) and, with the box in the hand, from there to above the tower."""
         events, k = self.events, max(self.decode, 1)
         latents = (self.path-self.z_mean)/self.z_std
         chunks = []
@@ -239,6 +262,11 @@ class EventPlanningAgent(GoalPlanningAgent):
         raw = np.clip(self.plan.cpu().numpy()*self.a_std+self.a_mean, -1, 1).reshape(-1, STRIDE, RAW_ACTION_DIM).sum(1)
         wrist, fingers = raw[:, :WRIST], raw[:, WRIST:].mean(1)
         lets_go, takes = finger_runs(-fingers), finger_runs(fingers)
+        stop = next((begin for begin, _ in takes if begin < INTERVAL*(events.pick_times[0]+1)), None)
+        while stop and wrist[stop-1, 2] < -SINKING:  # from the start pose to above the reference's first box
+            stop -= 1
+        if stop and stop >= 2:
+            self.transits[0] = (0, stop, np.cumsum(wrist[:stop], 0))
         for j in range(1, len(events.pick_times)):
             lo, hi = INTERVAL*(events.place_times[j-1]-1), min(INTERVAL*(events.pick_times[j]+1), len(raw))
             start = next((end for begin, end in lets_go if lo <= begin < hi), None)  # the reference lets go of box j-1
@@ -249,6 +277,17 @@ class EventPlanningAgent(GoalPlanningAgent):
                 stop -= 1
             if stop-start >= 2:
                 self.transits[j] = (start, stop, np.cumsum(wrist[start:stop], 0))
+        for j in range(len(events.pick_times)):
+            # (its fingers close up to two frames before the first frame that shows the box's place empty)
+            lo, hi = INTERVAL*(events.pick_times[j]-2), min(INTERVAL*(events.place_times[j]+1), len(raw))
+            start = next((end for begin, end in takes if lo <= begin < hi), None)  # the reference has taken box j
+            stop = next((begin for begin, _ in lets_go if start is not None and start <= begin < hi), None)  # and lets go
+            if stop is None:
+                continue
+            while stop > start and wrist[stop-1, 2] < -SINKING:  # setting the box down is the policy's
+                stop -= 1
+            if stop-start >= 2:
+                self.carries[j] = (start, stop, np.cumsum(wrist[start:stop], 0))
 
     def _goal(self, t):
         i = min(int(t), len(self.path)-2)
@@ -274,7 +313,7 @@ class EventPlanningAgent(GoalPlanningAgent):
             self.queue, self.prompted = list(raw.reshape(-1, STRIDE, RAW_ACTION_DIM)), REPLAYED
             self.cursor += 1
             if self.cursor >= self.until:
-                self.cursor, self.phase = None, self.until/INTERVAL
+                self.cursor, self.phase = None, self.until/INTERVAL+self.shift
         elif not self.queue:
             pctx = [self.history[0]]*(self.policy.cfg.context-len(self.history))+self.history
             n = self.candidates
@@ -309,8 +348,9 @@ class EventPlanningAgent(GoalPlanningAgent):
             self.queue = list(raw.reshape(-1, STRIDE, RAW_ACTION_DIM))
         block = self.queue.pop(0)
         self.executed.append(torch.from_numpy((block.reshape(-1)-self.a_mean)/self.a_std).to(self.device))
-        opened = block[:, WRIST:].sum(0).mean() < -OPENING
-        self.since = np.zeros(WRIST) if opened else self.since+block[:, :WRIST].sum(0)
+        fingers = block[:, WRIST:].sum(0).mean()
+        self.since = np.zeros(WRIST) if fingers < -OPENING else self.since+block[:, :WRIST].sum(0)
+        self.held_for = np.zeros(WRIST) if fingers > OPENING else self.held_for+block[:, :WRIST].sum(0)
         if os.environ.get(TRACE_ENV):
             self.trace.append((self.phase, self.target, self.step_key[0], self.step_key[1], int(self.taken.sum()),
                                len(self.tower), len(self.lost)+len(self.skipped), self.wait, self.fill, best_cost, median_cost,

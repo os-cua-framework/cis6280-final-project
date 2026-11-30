@@ -213,6 +213,14 @@ class Gated(unittest.TestCase):
         self.assertIsNone(agent.cursor)                                       # handed back at the start of the descent
         agent.step(placed)
         self.assertEqual((agent.prompted, round(agent.phase, 4)), (ORDINARY, round(53/16+1/16, 4)))
+        lead = self.agent(replay=1, decode=2, lead=1)                         # with `lead` the episode starts with a replay
+        lead.reset(goals, init, 0)
+        if 0 in lead.transits:
+            self.assertEqual((lead.cursor, lead.until), (0, lead.transits[0][1]))
+        lead.transits[0] = (0, 3, np.cumsum(np.ones((3, 3)), 0))
+        lead.cursor, lead.until = 0, 3
+        np.testing.assert_array_equal(lead.step(scene(hand=(8, 80))), np.clip(lead.plan[0].cpu().numpy()*lead.a_std+lead.a_mean, -1, 1).reshape(5, 25))
+        self.assertEqual((lead.prompted, lead.cursor), (REPLAYED, 1))
         agent.reset(goals, init, 0)                                           # the scene changes under the replay: stop it
         agent.transits = {1: (48, 60, np.cumsum(np.ones((12, 3)), 0))}
         self.run_schedule(agent, [scene((0, 1, 1, 1), 0, (60, 120)), placed, placed], reset=False)
