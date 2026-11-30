@@ -78,6 +78,7 @@ class Tracking(unittest.TestCase):
         agent.cursor, agent.mode, agent.done = 0, REPLAY, set()
         agent.odometer, agent.fingers = np.zeros(3), np.zeros(22)
         agent.moves, agent.seen, agent.count, agent.grasp, agent.tries = [], [], 0, 0, {}
+        agent.releases, agent.release, agent.before_release, agent.shift, agent.towers = [], 0, set(), np.zeros(4), None
         return plan
 
     def test_registration_brings_the_wrist_to_the_reference(self):

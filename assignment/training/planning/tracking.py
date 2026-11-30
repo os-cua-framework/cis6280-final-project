@@ -18,6 +18,10 @@ possible to follow that run closely with the frozen models:
    positions the camera then showed (plus the reference's own decoded steps and frames). This servo is a
    scripted controller driven by the camera; it only moves the wrist.
 
+   Our tower stands where our first box landed, a few millimetres from the reference's. After every
+   release the camera shows where the box stands (centroid of its pixels), and the following releases aim
+   that many pixels off the reference's hand position.
+
 3. Checking. Whether a box has really left its place on the table is read from the camera
    (`progress.SceneEvents`). If the reference's grasp of a box was replayed and the box is still there,
    the fingers are set back to the reference's finger pose at the registration frame (by the agent's own
@@ -35,7 +39,7 @@ import torch
 from assignment.training.data.cache import RAW_ACTION_DIM, STRIDE
 from assignment.training.planning.agent import GoalPlanningAgent
 from assignment.training.planning.gated import INTERVAL, TRACE_ENV, WRIST, finger_runs
-from assignment.training.planning.progress import SceneEvents, hand_mask
+from assignment.training.planning.progress import SceneEvents, grow, hand_mask
 
 TRACE_FIELDS = ('cursor', 'mode', 'error_px', 'corrections', 'grasp', 'tries', 'gone')
 REPLAY, REGISTER, FINGERS, BASELINE = 0, 1, 2, 3
@@ -54,12 +58,27 @@ def hand_position(frame, least=30, margin=2):
     return np.array(out)
 
 
+def box_position(events, frame, box, least=.4):
+    """Image position (x, y per view) of the box standing where the reference stacks its box number `box`: centroid
+    of the box-coloured pixels near that place that are not the place of another tower box; nan for a view that
+    shows too little of it."""
+    place = events.owner == 2*box+1
+    others = (events.owner >= 0) & (events.owner % 2 == 1) & ~place
+    seen = events._boxes(np.asarray(frame)) & grow(place, 6) & ~others & ~hand_mask(frame)
+    half = place.shape[1]//2
+    out = []
+    for left in (0, half):
+        ys, xs = np.nonzero(seen[:, left:left+half])
+        out += [xs.mean(), ys.mean()] if len(xs) >= max(least*place[:, left:left+half].sum(), 8) else [np.nan, np.nan]
+    return np.array(out)
+
+
 class ReferenceTrackingAgent(GoalPlanningAgent):
     def __init__(self, policy_path, device='cuda', candidates=16, tau=.25, decode=16, tolerance=.7, corrections=8, gain=.8,
-                 speed=3., attempts=2, check=12, register=1, ahead=12, ahead_release=0, **kwargs):
+                 speed=3., attempts=2, check=12, register=1, ahead=12, ahead_release=0, follow=0, **kwargs):
         self.decode, self.tolerance, self.corrections = max(int(decode), 1), float(tolerance), int(corrections)
         self.gain, self.speed, self.attempts, self.check, self.register = float(gain), float(speed), int(attempts), int(check), bool(register)
-        self.ahead, self.ahead_release = int(ahead), int(ahead_release)
+        self.ahead, self.ahead_release, self.follow = int(ahead), int(ahead_release), bool(follow)
         self.plan, self.trace, self.episode = None, [], None
         super().__init__(policy_path, device, candidates, tau, **kwargs)
 
@@ -99,7 +118,7 @@ class ReferenceTrackingAgent(GoalPlanningAgent):
         # release, and again at the block where the fingers start to move, against the next subgoal frame if
         # that one is at most `ahead` blocks later (the decoded wrist steps in between are subtracted).
         self.stops = {}
-        usable = ~np.isnan(self.reference).any(1)
+        usable = ~np.isnan(self.reference).all(1)  # the hand shows in at least one view
         for ahead, runs in ((self.ahead, grasps), (self.ahead_release, releases)):
             for begin, _ in (runs if self.register else []):
                 before, after = begin//INTERVAL, -(-begin//INTERVAL)
@@ -113,6 +132,14 @@ class ReferenceTrackingAgent(GoalPlanningAgent):
         self.odometer, self.fingers = np.zeros(WRIST), np.zeros(RAW_ACTION_DIM-WRIST)
         self.moves, self.seen = [], []  # wrist odometer and hand image position at every decision
         self.count = self.grasp = 0
+        # Our tower stands where our first box landed, not exactly where the reference's does. After each
+        # release the camera shows where the box stands; later releases aim that many pixels off the reference.
+        self.releases, self.release = releases, 0
+        self.before_release = {INTERVAL*(begin//INTERVAL) for begin, _ in releases} | {begin for begin, _ in releases}
+        self.shift = np.zeros(4)
+        self.towers = None
+        if self.events is not None and self.follow and len(releases) == len(grasps):
+            self.towers = [box_position(events, frames[-1], j) for j in range(len(releases))]
         self.error, self.tries, self.gone = float('nan'), {}, float('nan')
         self.streak = 0
 
@@ -120,28 +147,36 @@ class ReferenceTrackingAgent(GoalPlanningAgent):
 
     def _map(self):
         """Pixels of hand motion per raw wrist unit, least squares over pairs of decisions a few blocks apart
-        and over consecutive reference frames (their wrist steps are the decoded ones, so they count half)."""
+        and over consecutive reference frames (their wrist steps are the decoded ones, so they count half).
+        Each image coordinate is fitted from the pairs in which its view shows the hand."""
         moves, seen = np.array(self.moves), np.array(self.seen)
-        ok = ~np.isnan(seen).any(1)
-        rows = [(moves[b]-moves[a], seen[b]-seen[a]) for a in range(len(moves)) for b in range(a+2, min(a+6, len(moves)))
-                if ok[a] and ok[b]]
-        valid = ~np.isnan(self.reference).any(1)
+        wrist = [moves[b]-moves[a] for a in range(len(moves)) for b in range(a+2, min(a+6, len(moves)))]
+        pixels = [seen[b]-seen[a] for a in range(len(moves)) for b in range(a+2, min(a+6, len(moves)))]
         for m in range(len(self.reference)-1):
-            if valid[m] and valid[m+1] and INTERVAL*(m+1) < len(self.wrist_pose):
-                rows.append((.5*(self.wrist_pose[INTERVAL*(m+1)]-self.wrist_pose[INTERVAL*m]), .5*(self.reference[m+1]-self.reference[m])))
-        wrist, pixels = np.array([r[0] for r in rows]), np.array([r[1] for r in rows])
-        return np.linalg.lstsq(wrist.T@wrist+1e-3*np.eye(WRIST), wrist.T@pixels, rcond=None)[0]  # (3, 4)
+            if INTERVAL*(m+1) < len(self.wrist_pose):
+                wrist.append(.5*(self.wrist_pose[INTERVAL*(m+1)]-self.wrist_pose[INTERVAL*m]))
+                pixels.append(.5*(self.reference[m+1]-self.reference[m]))
+        wrist, pixels = np.array(wrist), np.array(pixels)
+        out = np.zeros((WRIST, pixels.shape[1]))
+        for c in range(pixels.shape[1]):
+            ok = ~np.isnan(pixels[:, c])
+            out[:, c] = np.linalg.lstsq(wrist[ok].T@wrist[ok]+1e-3*np.eye(WRIST), wrist[ok].T@pixels[ok, c], rcond=None)[0]
+        return out  # (3, 4)
 
     def _correct(self, position):
-        """One wrist block towards where the reference's hand is at the cursor, or None when it is there."""
+        """One wrist block towards where the reference's hand is at the cursor, or None when it is there. With the
+        hand visible in one view only, the correction is the smallest wrist move that fixes that view."""
         pixels = self._map()
         frame = self.stops[self.cursor]
         ahead = self.wrist_pose[min(INTERVAL*frame, len(self.wrist_pose)-1)]-self.wrist_pose[self.cursor]  # reference moves on by this
         error = self.reference[frame]-ahead@pixels-position
-        self.error = float(np.abs(error).max()) if not np.isnan(error).any() else float('nan')
+        if self.cursor in self.before_release:
+            error = error+self.shift
+        ok = ~np.isnan(error)
+        self.error = float(np.abs(error[ok]).max()) if ok.any() else float('nan')
         if not self.error >= self.tolerance or self.count >= self.corrections:  # reached, hand not visible, or enough tries
             return None
-        move = np.clip(self.gain*np.linalg.lstsq(pixels.T, error, rcond=None)[0], -self.speed, self.speed)
+        move = np.clip(self.gain*np.linalg.lstsq(pixels.T[ok], error[ok], rcond=None)[0], -self.speed, self.speed)
         block = np.zeros((STRIDE, RAW_ACTION_DIM), np.float32)
         block[:, :WRIST] = move/STRIDE
         self.count += 1
@@ -174,6 +209,15 @@ class ReferenceTrackingAgent(GoalPlanningAgent):
         self.done -= {self.cursor, self.grasps[box][0]}
         return True
 
+    def _look(self, frame):
+        """A while after a release: where does the box stand, compared with the reference's?"""
+        if self.towers is None or self.release >= len(self.releases) or self.cursor != self.releases[self.release][1]+self.check:
+            return
+        box, self.release = self.release, self.release+1
+        off = box_position(self.events, frame, box)-self.towers[box]
+        ok = ~np.isnan(off) & (np.abs(off) <= 10)  # further off than that it is not standing on the tower
+        self.shift = np.where(ok, off, self.shift)
+
     # ------------------------------------------------------------------ control loop
 
     @torch.no_grad()
@@ -186,6 +230,8 @@ class ReferenceTrackingAgent(GoalPlanningAgent):
         self.moves.append(self.odometer.copy())
         self.seen.append(position)
         block = None
+        if self.mode == REPLAY:
+            self._look(frame)
         if self.mode == REPLAY and self._failed(frame):
             self.mode = FINGERS
         if self.mode == FINGERS:
