@@ -177,13 +177,21 @@ class Gated(unittest.TestCase):
         from assignment.training.planning.gated import EventPlanningAgent
         init, goals = reference()
         first = {}
-        for name, config in (('plain', dict()), ('never', dict(prompt=4, gain=1.)), ('always', dict(prompt=4, gain=-1e9))):
+        for name, config in (('plain', dict()), ('never', dict(prompt=4, gain=1., handover=0)),
+                             ('always', dict(prompt=4, gain=-1e9, handover=0)), ('late', dict(prompt=4, gain=-1e9))):
             agent = self.agent(**config)
             agent.reset(goals, init, 3)
             first[name] = agent.step(scene(hand=(8, 80)))
-            self.assertEqual((len(agent.last_distance), agent.prompted), (8 if config else 4, int(name == 'always')))
+            used = name in ('never', 'always')
+            self.assertEqual((len(agent.last_distance), agent.prompted), (8 if used else 4, int(name == 'always')))
         np.testing.assert_array_equal(first['plain'], first['never'])   # prompted samples are drawn after the ordinary ones
+        np.testing.assert_array_equal(first['plain'], first['late'])    # less than `handover` before the grasp: ordinary only
         self.assertFalse(np.array_equal(first['plain'], first['always']))
+        agent = self.agent(prompt=4, gain=-1e9, hold=1)                 # on the way to a later box, and not while placing
+        self.run_schedule(agent, [scene((0, 1, 1, 1), 0, (60, 120))])
+        self.assertEqual((agent.step_key[0], len(agent.last_distance)), (1, 4))
+        self.run_schedule(agent, [scene((0, 1, 1, 1), 1, (10, 120))]*2, reset=False)
+        self.assertEqual((agent.step_key, len(agent.last_distance), agent.prompted), ((0, 1), 8, 1))
         self.assertIsInstance(agent, EventPlanningAgent)
 
     def test_trace(self):

@@ -20,12 +20,14 @@ Within a step a clock runs through those frames at the reference's pace and stop
 it has stood there for `patience` blocks, or a box that seemed taken is back on the table, it goes `back`
 subgoal intervals and the step is tried again; after `attempts` retries the box is given up.
 
-Idle states. After a placement the policy often stops: conditioned on the frame it sees, nearly all of its
-samples keep the hand where it is, so there is nothing to select. `prompt` extra candidates are therefore
-sampled from the same frozen policy conditioned on reference latents instead (the subgoal frames just
-before and after the clock), which show what the reference does at this point of this step. Every
-candidate is rolled out by the world model from the real current latent and scored the same way; a
-prompted candidate is executed only if its cost is at least `gain` lower than the best ordinary one.
+Getting to the next box. After a placement the policy often hovers or wanders: conditioned on the frame
+it sees, few of its samples head for the next box, so there is little to select. While the clock of a
+fetch step is at least `handover` subgoal intervals before the frame of the grasp, `prompt` extra
+candidates are therefore sampled from the same frozen policy conditioned on reference latents instead
+(the subgoal frames just before and after the clock), which show the reference on its way to that box.
+Every candidate is rolled out by the world model from the real current latent and scored the same way; a
+prompted candidate is executed only if its cost is at least `gain` lower than the best ordinary one. The
+approach, the grasp and the whole placement are left to ordinary samples.
 
 World-model rollout and cost are the baseline's. The target is the reference latent one subgoal interval
 ahead of the clock (interpolated between subgoal frames), never beyond the step's last frame. When the
@@ -50,10 +52,10 @@ CLEAR = 20  # hand pixels in the tower band below which the hand counts as out o
 
 class EventPlanningAgent(GoalPlanningAgent):
     def __init__(self, policy_path, device='cuda', candidates=16, tau=.25, gate=1, lookahead=1., patience=16, back=1.5,
-                 attempts=2, hold=2, release=4, prompt=0, gain=.25, **kwargs):
+                 attempts=2, hold=2, release=4, prompt=0, gain=.25, handover=1., **kwargs):
         self.gate, self.lookahead, self.patience, self.back = bool(gate), float(lookahead), int(patience), float(back)
         self.attempts, self.hold, self.release = int(attempts), int(hold), int(release)
-        self.prompt, self.gain = int(prompt), float(gain)
+        self.prompt, self.gain, self.handover = int(prompt), float(gain), float(handover)
         self.events, self.trace, self.episode = None, [], None
         super().__init__(policy_path, device, candidates, tau, **kwargs)
 
@@ -62,7 +64,7 @@ class EventPlanningAgent(GoalPlanningAgent):
         super().reset(goal_frames, init_frame, seed)
         self.trace, self.episode, self.events = [], seed, None
         self.phase, self.target, self.step_key, self.wait, self.fill = 0., 0., (FETCH, 0), 0, 0
-        self.standing, self.prompted = False, 0
+        self.standing, self.prompted, self.last = False, 0, 0.
         if self.goals is None:
             return
         self.path = torch.cat([self._encode(np.asarray(init_frame)[None]), self.goals])
@@ -161,7 +163,7 @@ class EventPlanningAgent(GoalPlanningAgent):
                 (self.lost if key[0] == PLACE else self.skipped).add(key[1])
             else:
                 phase = max(last-self.back, first)
-        self.phase = phase
+        self.phase, self.last = phase, last
         self.target = min(max(phase+self.lookahead, 0.), last)
         self.index = min(max(int(np.ceil(self.target))-1, 0), len(self.goals)-1)
         return self.target
@@ -189,13 +191,14 @@ class EventPlanningAgent(GoalPlanningAgent):
             n = self.candidates
             blocks = self.policy.sample(torch.stack(pctx)[None].expand(n, -1, -1), self.generate, self.n_steps,
                                         self.lag, self.generator)
-            if self.prompt > 0:
+            prompt = self.prompt if self.step_key[0] == FETCH and self.phase <= self.last-self.handover else 0
+            if prompt:
                 # The same policy, shown the reference frames around the clock instead of the current frame.
                 at = min(max(self.phase, 0.), len(self.path)-1.)
                 shown = sorted({int(np.floor(at)), int(np.ceil(at))})
-                context = torch.stack(pctx)[None].repeat(self.prompt, 1, 1)
+                context = torch.stack(pctx)[None].repeat(prompt, 1, 1)
                 context[:, -1] = torch.stack([(self.path[shown[i % len(shown)]]-self.z_mean)/self.z_std
-                                              for i in range(self.prompt)])
+                                              for i in range(prompt)])
                 blocks = torch.cat([blocks, self.policy.sample(context, self.generate, self.n_steps, self.lag, self.generator)])
             best = self.prompted = 0
             if len(blocks) > 1:
@@ -208,7 +211,7 @@ class EventPlanningAgent(GoalPlanningAgent):
                                                 self.encoder.action_encoder(acts), self.generate)
                 self.last_distance = (pred[:, -1].float()-goal).square().sum(-1)
                 best = int(self.last_distance[:n].argmin())
-                if self.prompt > 0:
+                if prompt:
                     other = n+int(self.last_distance[n:].argmin())
                     if self.last_distance[other] < (1-self.gain)*self.last_distance[best]:
                         best, self.prompted = other, 1
