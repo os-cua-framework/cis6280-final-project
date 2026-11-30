@@ -1,0 +1,14 @@
+﻿{"progress": "3/3", "resumed": 0, "mean_max_placed": 0.667, "agent_s": NaN, "seconds": NaN, "minutes": 0.0, "eta_minutes": 0.0}
+{"progress": "5/5", "resumed": 3, "mean_max_placed": 0.8, "agent_s": NaN, "seconds": NaN, "minutes": 0.0, "eta_minutes": 0.0}
+skipping unreadable shard C:\Users\Xuwei\AppData\Local\Temp\tmpmyh4mnj2\train-r001-00000.npz: This file contains pickled (object) data. If you trust the file you can load it unsafely using the `allow_pickle=` keyword argument or `pickle.load()`.
+.venv\Scripts\python : ...............................
+At line:1 char:317
++ ... C:\cis6280; .venv\Scripts\python -W ignore -m unittest tests.test_gat ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (...............................:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+----------------------------------------------------------------------
+Ran 31 tests in 19.395s
+
+OK

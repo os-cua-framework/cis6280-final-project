@@ -17,3 +17,6 @@ Environment: Python 3.12.10, torch 2.14.0+cu130, MuJoCo 3.13.0, NVIDIA driver 61
 | check_render_54703eb.txt | assignment/planning/check_render.py (same output as the first check on 838e3f6) | 54703eb |
 
 The .log files are stdout+stderr of sweep.py with PYTHONIOENCODING=utf-8; the last line `exit=N` is the exit code.
+| unittest_d3f8fb6.log | same three test modules (31 OK) | d3f8fb6 |
+| replay48_w8.log | sweep.py run replay --scenes 48 --workers 8 --trace --videos 8 (folder event-3ef43048) | d3f8fb6 |
+| report_replay_baseline48_d3f8fb6.txt | sweep.py report replay baseline --scenes 48 | d3f8fb6 |
