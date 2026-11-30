@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-EMBED = ['assignment/training/planning/planner.py', 'assignment/training/planning/evaluate.py']
+EMBED = [f'assignment/training/planning/{name}.py' for name in ('planner', 'progress', 'gated', 'evaluate')]
 
 INTRO = '''# Planning track: reference-paced latent MPC
 
@@ -40,6 +40,7 @@ USE_DRIVE = True      # keep results on Google Drive so an interrupted run can r
 FULL = {"candidates": 32, "generate": 16, "execute": 1, "track": "phase", "clock": 1.0, "slack": 1.5, "keep": 4, "idle": 20}
 VARIANTS = {
     "baseline": ("goal", {"candidates": 16, "generate": 16, "execute": 1, "tau": 0.25}),
+    "gated": ("event", {"candidates": 16, "generate": 16, "execute": 1, "tau": 0.25}),  # baseline + event-gated schedule
     "full": ("phase", FULL),
     # ablations: one change each
     "no-clock": ("phase", {**FULL, "clock": 0.0}),          # the schedule can freeze when the agent falls behind
@@ -180,7 +181,8 @@ def tag(config):
 
 def folder(kind):
     # OUT/<kind>-<hash of the agent code>: after a code change nothing resumes from stale episodes.
-    files = [PLANNING / "agent.py"] + ([PLANNING / "planner.py"] if kind == "phase" else [])
+    files = [PLANNING / "agent.py"] + {"phase": [PLANNING / "planner.py"],
+                                       "event": [PLANNING / "gated.py", PLANNING / "progress.py"]}.get(kind, [])
     digest = hashlib.sha1(b"".join((ROOT / f).read_bytes() for f in files)).hexdigest()[:8]
     return OUT / f"{kind}-{digest}"
 
@@ -192,7 +194,7 @@ def evaluate(variant, scenes, seeds, videos=0, trace=False):
     out.mkdir(parents=True, exist_ok=True)
     env = dict(os.environ, MUJOCO_GL="egl", PYOPENGL_PLATFORM="egl")
     env.pop("PLANNER_TRACE_DIR", None)
-    if trace and kind == "phase":
+    if trace and kind != "goal":
         env["PLANNER_TRACE_DIR"] = str(out / "trace" / tag(config))
     cmd = [sys.executable, "-m", "assignment.training.planning.evaluate", POLICY, "--world-model", WM,
            "--kind", kind, "--goals", GOALS, "--scenes", str(scenes), "--target-count", "4", "--horizon", "1795",
@@ -369,7 +371,7 @@ def markdown(source):
 
 def main(repo='os-cua-framework/cis6280-final-project', branch='planner'):
     cells = [markdown(INTRO), code(SETTINGS), code(INSTALL), code(CODE.replace('__REPO__', repo).replace('__BRANCH__', branch)),
-             markdown('## Planner code\n\nThese two cells are the files `planner.py` and `evaluate.py` from the repository. '
+             markdown('## Planner code\n\nThese cells are the planner files and `evaluate.py` from the repository. '
                       'Edit them here to try a change, then run the cells below again.')]
     cells += [code(f'%%writefile {path}\n{(ROOT/path).read_text()}') for path in EMBED]
     cells += [markdown('## Weights, subgoals and output folder'), code(WEIGHTS),

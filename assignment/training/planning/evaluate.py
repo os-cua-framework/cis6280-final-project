@@ -20,13 +20,14 @@ import multiprocessing as mp
 import os
 from pathlib import Path
 import subprocess
+import sys
 import time
 
 import numpy as np
 
 _worker = {}
 _goals = {}
-GOAL_KINDS = ('goal', 'phase')
+GOAL_KINDS = ('goal', 'phase', 'event')
 
 
 def summarize(results, target):
@@ -60,11 +61,20 @@ def init_worker(counter, gpus):
         rank = counter.value
         counter.value += 1
     gpu = gpus[rank % len(gpus)]
-    os.environ['MUJOCO_GL'] = 'egl'
-    os.environ['MUJOCO_EGL_DEVICE_ID'] = str(gpu)
+    if sys.platform == 'linux':
+        os.environ['MUJOCO_GL'] = 'egl'
+        os.environ['MUJOCO_EGL_DEVICE_ID'] = str(gpu)
+    elif os.environ.get('MUJOCO_GL') == 'egl':
+        del os.environ['MUJOCO_GL']  # macOS has no EGL; MuJoCo renders through CGL there
     os.environ['CUDA_VISIBLE_DEVICES'] = str(gpu)
     import torch
     torch.set_num_threads(1)
+
+
+def agent_device():
+    """Where agents run: CUDA as in the course setup, or Apple's MPS on a Mac."""
+    import torch
+    return 'cuda' if torch.cuda.is_available() else 'mps' if torch.backends.mps.is_available() else 'cpu'
 
 
 def make_agent(kind, checkpoint, world_model, config):
@@ -76,12 +86,15 @@ def make_agent(kind, checkpoint, world_model, config):
         if world_model:
             kwargs.setdefault('world_model', world_model)
         if kind == 'df':
-            _worker[key] = LatentPolicyAgent(checkpoint, 'cuda', **kwargs)
+            _worker[key] = LatentPolicyAgent(checkpoint, agent_device(), **kwargs)
         elif kind == 'goal':
-            _worker[key] = GoalPlanningAgent(checkpoint, 'cuda', **kwargs)
+            _worker[key] = GoalPlanningAgent(checkpoint, agent_device(), **kwargs)
         elif kind == 'phase':
             from assignment.training.planning.planner import PhasePlanningAgent
-            _worker[key] = PhasePlanningAgent(checkpoint, 'cuda', **kwargs)
+            _worker[key] = PhasePlanningAgent(checkpoint, agent_device(), **kwargs)
+        elif kind == 'event':
+            from assignment.training.planning.gated import EventPlanningAgent
+            _worker[key] = EventPlanningAgent(checkpoint, agent_device(), **kwargs)
         else:
             raise ValueError(kind)
     return _worker[key]
