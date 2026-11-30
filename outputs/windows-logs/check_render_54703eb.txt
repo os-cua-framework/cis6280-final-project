@@ -1,0 +1,5 @@
+OpenGL renderer: NVIDIA GeForce RTX 5070/PCIe/SSE2 | 4.6.0 NVIDIA 610.88
+models on: NVIDIA GeForce RTX 5070; 20 scenes
+pixels: mean difference 0.004 of 255, 0.00% of pixels differ by more than 8
+policy input shift (latent / z_std, RMS per dimension): median 0.0066, max 0.0095
+-> renders like the course's machine

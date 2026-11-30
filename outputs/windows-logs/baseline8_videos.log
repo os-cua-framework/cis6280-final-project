@@ -1,0 +1,13 @@
+=== baseline: python -m assignment.training.planning.evaluate checkpoints/policy/df-smwm-c1-sigma04/policy.pt --world-model checkpoints/jepa/smwm-c3/model.pt --kind goal --goals dataset/goals/scripted-val300-every80/goals.npz --scenes 8 --target-count 4 --horizon 1795 --sample-seeds 0 --configs '{"candidates":16,"generate":16,"execute":1,"tau":0.25}' --gpus 0 --workers 8 --videos 8 --out-dir 'C:\cis6280\outputs\sweep-videos\goal-9ed5bc44' --resume
+{"progress": "1/8", "resumed": 0, "mean_max_placed": 0.0, "agent_s": 182.4, "seconds": 188.9, "minutes": 3.2, "eta_minutes": 22.6}
+{"progress": "8/8", "resumed": 0, "mean_max_placed": 2.0, "agent_s": 181.387, "seconds": 190.15, "minutes": 3.2, "eta_minutes": 0.0}
+{"policy": "checkpoints\\policy\\df-smwm-c1-sigma04\\policy.pt", "config": {"candidates": 16, "generate": 16, "execute": 1, "tau": 0.25}, "sample_seed": 0, "episodes": 8, "success": 0.0, "reached": {"placed>=1": 0.875, "placed>=2": 0.75, "placed>=3": 0.25, "placed>=4": 0.125}, "max_placed_hist": {"0": 1, "1": 1, "2": 4, "3": 1, "4": 1}, "grasped": 1.0, "lifted": 1.0, "mean_steps_success": null, "ground_fall_episodes": 0.0, "mean_max_placed": 2.0, "wall_s": 194.9}
+| variant | episodes | ≥1 | ≥2 | ≥3 | 4 | mean boxes | published baseline, same episodes | difference (95% CI) | P(≥2\|≥1) | P(≥3\|≥2) | agent_s | × baseline | vs baseline (95% CI) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| baseline | 8/8 | 87.5% | 75.0% | 25.0% | 12.5% | **2.000** | 1.750 | +0.250 (-1.000 to +1.375) | 85.7% | 33.3% | 181.4 |  |  |
+
+Published: one sample, no goal 1.27; baseline planner 1.41 (300 scenes x seeds 0, 2, 3).
+published baseline = the course's baseline run on the same scenes and sampler seeds (another machine, so not the same
+random draws). x baseline = agent_s ratio to the baseline run here on the same episodes; it only means something when
+both ran with the same number of workers. Confidence intervals are paired bootstraps over shared episodes.
+exit=0

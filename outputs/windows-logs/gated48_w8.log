@@ -1,0 +1,18 @@
+=== gated: python -m assignment.training.planning.evaluate checkpoints/policy/df-smwm-c1-sigma04/policy.pt --world-model checkpoints/jepa/smwm-c3/model.pt --kind event --goals dataset/goals/scripted-val300-every80/goals.npz --scenes 48 --target-count 4 --horizon 1795 --sample-seeds 0 --configs '{"candidates":16,"generate":16,"execute":1,"tau":0.25}' --gpus 0 --workers 8 --videos 8 --out-dir 'C:\cis6280\outputs\sweep\event-57cb91d1' --resume
+{"progress": "1/48", "resumed": 0, "mean_max_placed": 1.0, "agent_s": 181.1, "seconds": 189.3, "minutes": 3.2, "eta_minutes": 152.0}
+{"progress": "9/48", "resumed": 0, "mean_max_placed": 1.333, "agent_s": 181.556, "seconds": 189.889, "minutes": 6.4, "eta_minutes": 27.7}
+{"progress": "17/48", "resumed": 0, "mean_max_placed": 1.235, "agent_s": 181.559, "seconds": 189.571, "minutes": 9.5, "eta_minutes": 17.4}
+{"progress": "25/48", "resumed": 0, "mean_max_placed": 1.36, "agent_s": 180.876, "seconds": 189.064, "minutes": 12.7, "eta_minutes": 11.7}
+{"progress": "33/48", "resumed": 0, "mean_max_placed": 1.273, "agent_s": 180.815, "seconds": 188.918, "minutes": 15.8, "eta_minutes": 7.2}
+{"progress": "41/48", "resumed": 0, "mean_max_placed": 1.317, "agent_s": 181.178, "seconds": 189.332, "minutes": 19.0, "eta_minutes": 3.2}
+{"progress": "48/48", "resumed": 0, "mean_max_placed": 1.354, "agent_s": 180.879, "seconds": 189.094, "minutes": 19.0, "eta_minutes": 0.0}
+{"policy": "checkpoints\\policy\\df-smwm-c1-sigma04\\policy.pt", "config": {"candidates": 16, "generate": 16, "execute": 1, "tau": 0.25}, "sample_seed": 0, "episodes": 48, "success": 0.0, "reached": {"placed>=1": 0.9166666666666666, "placed>=2": 0.3958333333333333, "placed>=3": 0.041666666666666664, "placed>=4": 0.0}, "max_placed_hist": {"0": 4, "1": 25, "2": 17, "3": 2}, "grasped": 1.0, "lifted": 1.0, "mean_steps_success": null, "ground_fall_episodes": 0.020833333333333332, "mean_max_placed": 1.3541666666666667, "wall_s": 1141.9}
+| variant | episodes | ≥1 | ≥2 | ≥3 | 4 | mean boxes | published baseline, same episodes | difference (95% CI) | P(≥2\|≥1) | P(≥3\|≥2) | agent_s | × baseline | vs gated (95% CI) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| gated | 48/48 | 91.7% | 39.6% | 4.2% | 0.0% | **1.354** | 1.583 | -0.229 (-0.542 to +0.083) | 43.2% | 10.5% | 180.9 |  |  |
+
+Published: one sample, no goal 1.27; baseline planner 1.41 (300 scenes x seeds 0, 2, 3).
+published baseline = the course's baseline run on the same scenes and sampler seeds (another machine, so not the same
+random draws). x baseline = agent_s ratio to the baseline run here on the same episodes; it only means something when
+both ran with the same number of workers. Confidence intervals are paired bootstraps over shared episodes.
+exit=0

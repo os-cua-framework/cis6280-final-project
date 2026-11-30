@@ -1,0 +1,19 @@
+# Windows run logs (RTX 5070, native Windows, 8 workers)
+
+Environment: Python 3.12.10, torch 2.14.0+cu130, MuJoCo 3.13.0, NVIDIA driver 610.88 (OpenGL 4.6).
+
+| file | what | planner commit |
+|---|---|---|
+| unittest_838e3f6.log | tests.test_gated, test_planner, test_assignment (30 OK) | 838e3f6 |
+| baseline48_w8.log | sweep.py run baseline --scenes 48 --workers 8 | 838e3f6 |
+| gated48_w8.log | sweep.py run gated --scenes 48 --workers 8 --trace --videos 8 (folder event-57cb91d1) | 838e3f6 |
+| report_gated_baseline48.txt | sweep.py report gated baseline --scenes 48 | 838e3f6 |
+| baseline8_videos.log | sweep.py run baseline --scenes 8 --workers 8 --videos 8 --out outputs/sweep-videos | 838e3f6 |
+| unittest_54703eb.log | same three test modules (30 OK) | 54703eb |
+| gated2_48_w8.log | sweep.py run gated --scenes 48 --workers 8 --trace --videos 8 (folder event-467f211b) | 54703eb |
+| prompted48_w8.log | sweep.py run prompted --scenes 48 --workers 8 --trace --videos 8 (folder event-467f211b) | 54703eb |
+| report_prompted_gated_baseline48_54703eb.txt | sweep.py report prompted gated baseline --scenes 48 | 54703eb |
+| report_gated_baseline48_54703eb.txt | sweep.py report gated baseline --scenes 48 (first 4 lines) | 54703eb |
+| check_render_54703eb.txt | assignment/planning/check_render.py (same output as the first check on 838e3f6) | 54703eb |
+
+The .log files are stdout+stderr of sweep.py with PYTHONIOENCODING=utf-8; the last line `exit=N` is the exit code.
