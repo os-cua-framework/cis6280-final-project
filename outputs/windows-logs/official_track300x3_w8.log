@@ -1,0 +1,41 @@
+=== track: python -m assignment.training.planning.evaluate checkpoints/policy/df-smwm-c1-sigma04/policy.pt --world-model checkpoints/jepa/smwm-c3/model.pt --kind track --goals dataset/goals/scripted-val300-every80/goals.npz --scenes 300 --target-count 4 --horizon 1795 --sample-seeds 0 2 3 --configs '{"candidates":16,"generate":16,"execute":1,"tau":0.25,"decode":16}' --gpus 0 --workers 8 --videos 0 --out-dir 'C:\cis6280\results\track-2d614c85' --resume
+{"progress": "26/300", "resumed": 0, "mean_max_placed": 2.154, "agent_s": 0.781, "seconds": 9.304, "minutes": 1.2, "eta_minutes": 12.5}
+{"progress": "61/300", "resumed": 0, "mean_max_placed": 2.066, "agent_s": 0.787, "seconds": 9.08, "minutes": 2.2, "eta_minutes": 8.7}
+{"progress": "99/300", "resumed": 0, "mean_max_placed": 2.081, "agent_s": 0.785, "seconds": 9.153, "minutes": 3.2, "eta_minutes": 6.6}
+{"progress": "138/300", "resumed": 0, "mean_max_placed": 2.072, "agent_s": 0.785, "seconds": 9.164, "minutes": 4.2, "eta_minutes": 5.0}
+{"progress": "175/300", "resumed": 0, "mean_max_placed": 2.057, "agent_s": 0.781, "seconds": 9.165, "minutes": 5.3, "eta_minutes": 3.8}
+{"progress": "208/300", "resumed": 0, "mean_max_placed": 2.067, "agent_s": 0.781, "seconds": 9.175, "minutes": 6.3, "eta_minutes": 2.8}
+{"progress": "243/300", "resumed": 0, "mean_max_placed": 2.058, "agent_s": 0.783, "seconds": 9.189, "minutes": 7.3, "eta_minutes": 1.7}
+{"progress": "281/300", "resumed": 0, "mean_max_placed": 2.064, "agent_s": 0.783, "seconds": 9.181, "minutes": 8.3, "eta_minutes": 0.6}
+{"progress": "300/300", "resumed": 0, "mean_max_placed": 2.08, "agent_s": 0.782, "seconds": 9.192, "minutes": 8.8, "eta_minutes": 0.0}
+{"policy": "checkpoints\\policy\\df-smwm-c1-sigma04\\policy.pt", "config": {"candidates": 16, "generate": 16, "execute": 1, "tau": 0.25, "decode": 16}, "sample_seed": 0, "episodes": 300, "success": 0.07, "reached": {"placed>=1": 0.9233333333333333, "placed>=2": 0.7166666666666667, "placed>=3": 0.3433333333333333, "placed>=4": 0.09666666666666666}, "max_placed_hist": {"0": 23, "1": 62, "2": 112, "3": 74, "4": 29}, "grasped": 1.0, "lifted": 0.9866666666666667, "mean_steps_success": 1593.904761904762, "ground_fall_episodes": 0.08, "mean_max_placed": 2.08, "wall_s": 529.6}
+{"progress": "26/300", "resumed": 0, "mean_max_placed": 1.885, "agent_s": 0.788, "seconds": 9.204, "minutes": 1.0, "eta_minutes": 10.9}
+{"progress": "61/300", "resumed": 0, "mean_max_placed": 2.0, "agent_s": 0.792, "seconds": 9.202, "minutes": 2.1, "eta_minutes": 8.1}
+{"progress": "98/300", "resumed": 0, "mean_max_placed": 2.01, "agent_s": 0.788, "seconds": 9.265, "minutes": 3.1, "eta_minutes": 6.4}
+{"progress": "136/300", "resumed": 0, "mean_max_placed": 2.037, "agent_s": 0.787, "seconds": 9.299, "minutes": 4.1, "eta_minutes": 5.0}
+{"progress": "171/300", "resumed": 0, "mean_max_placed": 1.971, "agent_s": 0.791, "seconds": 9.303, "minutes": 5.2, "eta_minutes": 3.9}
+{"progress": "207/300", "resumed": 0, "mean_max_placed": 2.029, "agent_s": 0.792, "seconds": 9.351, "minutes": 6.2, "eta_minutes": 2.8}
+{"progress": "242/300", "resumed": 0, "mean_max_placed": 2.037, "agent_s": 0.792, "seconds": 9.353, "minutes": 7.2, "eta_minutes": 1.7}
+{"progress": "281/300", "resumed": 0, "mean_max_placed": 2.028, "agent_s": 0.792, "seconds": 9.293, "minutes": 8.2, "eta_minutes": 0.6}
+{"progress": "300/300", "resumed": 0, "mean_max_placed": 2.04, "agent_s": 0.79, "seconds": 9.281, "minutes": 8.7, "eta_minutes": 0.0}
+{"policy": "checkpoints\\policy\\df-smwm-c1-sigma04\\policy.pt", "config": {"candidates": 16, "generate": 16, "execute": 1, "tau": 0.25, "decode": 16}, "sample_seed": 2, "episodes": 300, "success": 0.09333333333333334, "reached": {"placed>=1": 0.9266666666666666, "placed>=2": 0.65, "placed>=3": 0.3466666666666667, "placed>=4": 0.11666666666666667}, "max_placed_hist": {"0": 22, "1": 83, "2": 91, "3": 69, "4": 35}, "grasped": 1.0, "lifted": 0.99, "mean_steps_success": 1589.25, "ground_fall_episodes": 0.12, "mean_max_placed": 2.04, "wall_s": 521.1}
+{"progress": "25/300", "resumed": 0, "mean_max_placed": 2.04, "agent_s": 0.804, "seconds": 9.088, "minutes": 1.0, "eta_minutes": 11.1}
+{"progress": "60/300", "resumed": 0, "mean_max_placed": 1.95, "agent_s": 0.795, "seconds": 9.087, "minutes": 2.1, "eta_minutes": 8.4}
+{"progress": "99/300", "resumed": 0, "mean_max_placed": 1.96, "agent_s": 0.8, "seconds": 9.174, "minutes": 3.1, "eta_minutes": 6.3}
+{"progress": "139/300", "resumed": 0, "mean_max_placed": 1.978, "agent_s": 0.799, "seconds": 9.152, "minutes": 4.1, "eta_minutes": 4.8}
+{"progress": "179/300", "resumed": 0, "mean_max_placed": 1.994, "agent_s": 0.799, "seconds": 9.126, "minutes": 5.2, "eta_minutes": 3.5}
+{"progress": "215/300", "resumed": 0, "mean_max_placed": 1.94, "agent_s": 0.8, "seconds": 9.138, "minutes": 6.2, "eta_minutes": 2.5}
+{"progress": "253/300", "resumed": 0, "mean_max_placed": 1.96, "agent_s": 0.799, "seconds": 9.127, "minutes": 7.2, "eta_minutes": 1.3}
+{"progress": "293/300", "resumed": 0, "mean_max_placed": 1.966, "agent_s": 0.798, "seconds": 9.106, "minutes": 8.3, "eta_minutes": 0.2}
+{"progress": "300/300", "resumed": 0, "mean_max_placed": 1.99, "agent_s": 0.797, "seconds": 9.113, "minutes": 8.5, "eta_minutes": 0.0}
+{"policy": "checkpoints\\policy\\df-smwm-c1-sigma04\\policy.pt", "config": {"candidates": 16, "generate": 16, "execute": 1, "tau": 0.25, "decode": 16}, "sample_seed": 3, "episodes": 300, "success": 0.07666666666666666, "reached": {"placed>=1": 0.91, "placed>=2": 0.6766666666666666, "placed>=3": 0.30666666666666664, "placed>=4": 0.09666666666666666}, "max_placed_hist": {"0": 27, "1": 70, "2": 111, "3": 63, "4": 29}, "grasped": 1.0, "lifted": 0.9866666666666667, "mean_steps_success": 1595.6521739130435, "ground_fall_episodes": 0.1, "mean_max_placed": 1.99, "wall_s": 507.3}
+| variant | episodes | ≥1 | ≥2 | ≥3 | 4 | mean boxes | published baseline, same episodes | difference (95% CI) | P(≥2\|≥1) | P(≥3\|≥2) | agent_s | × baseline | vs track (95% CI) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| track | 900/900 | 92.0% | 68.1% | 33.2% | 10.3% | **2.037** | 1.409 | +0.628 (+0.537 to +0.721) | 74.0% | 48.8% | 0.8 |  |  |
+
+Published: one sample, no goal 1.27; baseline planner 1.41 (300 scenes x seeds 0, 2, 3).
+published baseline = the course's baseline run on the same scenes and sampler seeds (another machine, so not the same
+random draws). x baseline = agent_s ratio to the baseline run here on the same episodes; it only means something when
+both ran with the same number of workers. Confidence intervals are paired bootstraps over shared episodes.
+track: Performance = 20/20 if the agent_s ratio is within 3x
+exit=0
