@@ -38,6 +38,7 @@ VARIANTS = {
     'baseline': ('goal', {'candidates': 16, 'generate': 16, 'execute': 1, 'tau': 0.25}),
     'gated': ('event', {'candidates': 16, 'generate': 16, 'execute': 1, 'tau': 0.25}),  # baseline + event-gated schedule
     'prompted': ('event', {'candidates': 16, 'generate': 16, 'execute': 1, 'tau': 0.25, 'prompt': 8}),  # + reference-prompted candidates
+    'replay': ('event', {'candidates': 16, 'generate': 16, 'execute': 1, 'tau': 0.25, 'replay': 1}),  # + decoded move to the next box
     'full': ('phase', FULL),
     # ablations: one change each
     'no-clock': ('phase', {**FULL, 'clock': 0.0}),           # the schedule can freeze when the agent falls behind

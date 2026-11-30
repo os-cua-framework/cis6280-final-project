@@ -195,6 +195,31 @@ class Gated(unittest.TestCase):
         self.assertEqual((agent.step_key, len(agent.last_distance), agent.prompted), ((0, 1), 8, 1))
         self.assertIsInstance(agent, EventPlanningAgent)
 
+    def test_replays_the_way_to_the_next_box(self):
+        from assignment.training.planning.gated import FETCH, ORDINARY, REPLAYED
+        agent = self.agent(replay=1, decode=2, hold=1)
+        init, goals = reference()
+        agent.reset(goals, init, 0)
+        self.assertEqual(tuple(agent.plan.shape), (16*len(goals), 125))     # one decoded block per 5 control steps
+        agent.transits = {1: (48, 53, np.cumsum(np.ones((5, 3)), 0))}        # blocks 48..52 lead to the reference's second box
+        self.run_schedule(agent, [scene((0, 1, 1, 1), 0, (60, 120))], reset=False)   # first box taken
+        self.assertIsNone(agent.cursor)
+        agent.since = np.array([2.2, 2., 1.9])                               # the hand has already moved about two blocks' worth
+        expected = lambda b: np.clip(agent.plan[b].cpu().numpy()*agent.a_std+agent.a_mean, -1, 1).reshape(5, 25)  # noqa: E731
+        placed = scene((0, 1, 1, 1), 1, (10, 120))
+        for block in (50, 51, 52):
+            np.testing.assert_array_equal(agent.step(placed), expected(block))
+            self.assertEqual((agent.step_key, agent.prompted), ((FETCH, 1), REPLAYED))
+        self.assertIsNone(agent.cursor)                                       # handed back at the start of the descent
+        agent.step(placed)
+        self.assertEqual((agent.prompted, round(agent.phase, 4)), (ORDINARY, round(53/16+1/16, 4)))
+        agent.reset(goals, init, 0)                                           # the scene changes under the replay: stop it
+        agent.transits = {1: (48, 60, np.cumsum(np.ones((12, 3)), 0))}
+        self.run_schedule(agent, [scene((0, 1, 1, 1), 0, (60, 120)), placed, placed], reset=False)
+        self.assertEqual(agent.cursor, 50)
+        self.run_schedule(agent, [scene((0, 0, 1, 1), 1, (60, 120))], reset=False)   # another box left the table
+        self.assertIsNone(agent.cursor)
+
     def test_trace(self):
         from assignment.training.planning.gated import TRACE_ENV, TRACE_FIELDS
         with tempfile.TemporaryDirectory() as out:
