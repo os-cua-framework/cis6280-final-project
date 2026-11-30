@@ -11,8 +11,8 @@ are stored byte for byte as written on the evaluation machine (Windows line endi
 | Machine | Windows, NVIDIA GeForce RTX 5070, 8 workers; renders like the course's machine (`assignment/planning/check_render.py`: policy input shift 0.0066) |
 | Mean boxes | **2.037** (seed 0: 2.080, seed 2: 2.040, seed 3: 1.990) |
 | Episodes with 0 / 1 / 2 / 3 / 4 boxes | 72 / 215 / 314 / 206 / 93 |
-| `agent_s` per episode | 0.79 s |
-| Baseline planner's `agent_s` on the same GPU | 178.5 s (150 scenes, seed 0, 8 workers), so the ratio is 0.004 |
+| `agent_s` per episode | 0.79 s as written in these reports. At this commit the reference was decoded in `reset()`, which `evaluate.py` does not time, so this figure leaves the decoding out. From the wall-clock time (8 workers), the whole episode including decoding and the simulator took about 14 s of worker time. Later commits decode in the first `step()`, so that `agent_s` includes it. |
+| Baseline planner's `agent_s` on the same GPU | 178.5 s (150 scenes, seed 0, 8 workers). Even counting the whole 14 s, the ratio is below 0.1 |
 
 The command is in `track-2d614c85/commands.txt`. SHA-256 of the three reports:
 
