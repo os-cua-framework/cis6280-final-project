@@ -29,3 +29,7 @@ The .log files are stdout+stderr of sweep.py with PYTHONIOENCODING=utf-8; the la
 | track150_w8.log | sweep.py run track --scenes 150 --workers 8 --trace --videos 16 (folder track-317527b0) | deeef39 |
 | report_track_baseline150_deeef39.txt | sweep.py report track baseline --scenes 150 | deeef39 |
 | report_track_baseline48_deeef39.txt | sweep.py report track baseline --scenes 48 (first 4 lines) | deeef39 |
+| unittest_c9a606b.log | tests.test_tracking, test_gated, test_planner, test_assignment (37 OK) | c9a606b |
+| track2_150_w8.log | sweep.py run track --scenes 150 --workers 8 --trace --videos 16 (folder track-2d614c85) | c9a606b |
+| report_track_baseline150_c9a606b.txt | sweep.py report track baseline --scenes 150 (first 4 lines) | c9a606b |
+| report_track_baseline48_c9a606b.txt | sweep.py report track baseline --scenes 48 (first 4 lines) | c9a606b |
