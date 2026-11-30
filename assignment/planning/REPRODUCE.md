@@ -1,7 +1,7 @@
-# Reproducing the Planning-track runs on a Windows PC with an NVIDIA GPU
+# Running the Planning-track evaluation on a Windows PC with an NVIDIA GPU
 
-This is the brief for a session working on the Windows machine (RTX 5070). The development so far
-happened on an Apple M5; this page says what to set up, what to check first, and what to report back.
+The numbers in the README were produced with this setup (RTX 5070, Ryzen 7 9800X3D, 8 workers). The code
+was developed on an Apple M5; this page says how to set up the Windows machine and what to check first.
 
 ## Why this machine
 
@@ -11,8 +11,7 @@ the policy's input by about 0.057 (RMS, latent / z_std), more than the 0.04 nois
 On the Mac the course's own baseline planner scores 1.271 on the first 48 validation scenes (sampler
 seed 0), against 1.583 / 1.417 / 1.562 in the course's published reports for the same scenes
 (seeds 0 / 2 / 3). So the Mac is used for development only, and the numbers that go into the report
-have to come from a machine that renders like the course's. The first job here is to find out
-whether this one does.
+have to come from a machine that renders like the course's. Step 1 checks that.
 
 ## Rules that must hold (from the course's grading post)
 
@@ -51,19 +50,19 @@ the default OpenGL context and CUDA on Windows, CGL and MPS on a Mac.
 .venv\Scripts\python assignment\planning\check_render.py
 ```
 
-Report the whole output: the `OpenGL renderer` line, the pixel differences, the policy input shift
-and the verdict. Expected if the renderer matches: a shift well below 0.02. For comparison, the Mac
-prints `OpenGL renderer: Apple M5`, 0.79% of pixels off by more than 8, and a shift of 0.057.
-If the renderer line names anything other than the NVIDIA card (for example `GDI Generic`), the run
-is not using the GPU for rendering; say so instead of going on.
+It prints the `OpenGL renderer` line, the pixel differences against the course's frames, the policy input
+shift and a verdict. If the renderer matches, the shift is well below 0.02: the RTX 5070 gives 0.0066 with
+no pixel off by more than 8. For comparison, the Mac prints `OpenGL renderer: Apple M5`, 0.79% of pixels
+off by more than 8, and a shift of 0.057. If the renderer line names anything other than the NVIDIA card
+(for example `GDI Generic`), the run is not using the GPU for rendering; stop there.
 
 ## Step 2: the unit tests
 
 ```powershell
-.venv\Scripts\python -W ignore -m unittest tests.test_gated tests.test_planner tests.test_assignment
+.venv\Scripts\python -W ignore -m unittest tests.test_tracking tests.test_gated tests.test_planner tests.test_assignment
 ```
 
-30 tests pass on the Mac.
+37 tests pass.
 
 ## Step 3: the baseline, for speed and for the score
 
@@ -74,11 +73,13 @@ is not using the GPU for rendering; say so instead of going on.
 Every episode is a separate process that shares the GPU; start with one worker per physical CPU
 core (at most about 12) and adjust. The run prints a progress line about once a minute with
 `agent_s`, `seconds` and `eta_minutes`, and at the end a table that puts the result next to the
-course's published baseline on the same scenes. Report the table, the worker count, and the
-per-episode `agent_s` and `seconds`. Interrupted runs resume: run the same command again.
+course's published baseline on the same scenes. Interrupted runs resume: run the same command again.
 
-What we want to learn: whether the baseline here comes out near the published 1.4–1.6 for these
-scenes rather than the Mac's 1.27, and how long 900 episodes (300 scenes x seeds 0, 2, 3) would take.
+On the RTX 5070 with 8 workers the baseline scores 1.417 on these 48 scenes (the published reports give
+1.42 to 1.58 for them, depending on the sampler seed) and 1.533 on the first 150. One episode finishes
+about every 24 s (each runs for about 3 minutes, `agent_s` about 180 s, sharing the GPU with the other
+seven), so 48 scenes take about 19 minutes. The same config run twice gives different outcomes per
+scene, so 48 scenes only resolve differences of about 0.3 boxes; compare planners on 150 scenes or more.
 
 ## Step 4 (optional): a Linux container on the same machine
 
@@ -89,20 +90,28 @@ go through the NVIDIA driver, and the check is the way to tell.
 
 ## The planners in this branch
 
-`sweep.py` knows them by name (`VARIANTS` at its top):
+`sweep.py` knows them by name (`VARIANTS` at its top); `name:{json}` overrides single options.
 
 | name | what it is |
 |---|---|
 | `baseline` | the course's `GoalPlanningAgent`, 16 candidates |
-| `gated` | baseline candidates and cost; the subgoal schedule is driven by what the camera shows (`progress.py`, `gated.py`) |
-| `prompted` | `gated` plus candidates sampled from the frozen policy conditioned on reference latents, only on the way to the next box |
-| `full` and its ablations | the earlier phase-tracking planner (`planner.py`); not better than the baseline |
+| `track` | the reported planner (`tracking.py`): decoded reference, replay, camera registration; `decode` 64, `attempts` 0 |
+| `track-blind` | `track` without the camera registration |
+| `gated`, `prompted`, `replay`, `lead`, `carry`, `regrasp` | earlier planners on top of the baseline (`gated.py`); none beat it |
+| `full` and its ablations | the first phase-tracking planner (`planner.py`); not better than the baseline |
 
-Results on the Mac, first 48 scenes, seed 0: baseline 1.271, `gated` 1.250. Nothing has beaten the
-baseline yet; `prompted` is being tested. Do not start long runs of these here before step 1 and
-step 3 are reported.
+```powershell
+.venv\Scripts\python assignment\planning\sweep.py run track --scenes 150 --workers 8
+.venv\Scripts\python assignment\planning\sweep.py report track baseline --scenes 150
+.venv\Scripts\python assignment\planning\sweep.py run track --scenes 300 --seeds 0 2 3 --workers 8 --out results
+```
 
-## Sending results back
+The last line is the official run (900 episodes, about 40 minutes for `track`).
 
-Reports land in `outputs\sweep\<kind>-<code hash>\` (ignored by git). Hand that folder back to the
-owner, or, if they agree, commit it with `git add -f` to a separate branch and push it.
+## Where the results go
+
+Reports land in `outputs\sweep\<kind>-<code hash>\` (ignored by git), next to a `commands.txt` with the
+exact `evaluate.py` command of every run. The evaluation PC pushes them with `git add -f` to the branch
+`windows-results`, never to `planner`; the reports used in the write-up are copied from there into
+`results/` on `planner`, byte for byte. A Windows checkout has other code hashes in the folder names than
+a Mac or Linux checkout (line endings).

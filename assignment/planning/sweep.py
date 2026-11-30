@@ -2,10 +2,11 @@
 
 Run from the repository root:
 
-  python assignment/planning/sweep.py run full --scenes 24 --trace --videos 4
-  python assignment/planning/sweep.py run baseline --scenes 24
-  python assignment/planning/sweep.py report full baseline --scenes 24
-  python assignment/planning/sweep.py run full --scenes 300 --seeds 0 2 3 --out results   # the graded benchmark
+  python assignment/planning/sweep.py run track --scenes 48 --trace --videos 4
+  python assignment/planning/sweep.py run baseline --scenes 48
+  python assignment/planning/sweep.py report track baseline --scenes 48
+  python assignment/planning/sweep.py run 'track:{"decode":256}' --scenes 150            # a one-off config
+  python assignment/planning/sweep.py run track --scenes 300 --seeds 0 2 3 --out results   # the graded benchmark
 
 Every run is the official evaluator with --resume, so finished episodes are cached per (agent code,
 config, scene, sampler seed) and an interrupted or enlarged run only does the missing episodes.
@@ -36,8 +37,11 @@ PUBLISHED = 'checkpoints/eval/planning-val300/goal-candidates16-tau0.25.sample{}
 FULL = {'candidates': 32, 'generate': 16, 'execute': 1, 'track': 'phase', 'clock': 1.0, 'slack': 1.5, 'keep': 4, 'idle': 20}
 VARIANTS = {
     'baseline': ('goal', {'candidates': 16, 'generate': 16, 'execute': 1, 'tau': 0.25}),
-    'track': ('track', {'candidates': 16, 'generate': 16, 'execute': 1, 'tau': 0.25, 'decode': 16}),  # decoded reference + camera registration
-    'track-blind': ('track', {'candidates': 16, 'generate': 16, 'execute': 1, 'tau': 0.25, 'decode': 16, 'register': 0}),  # no registration
+    # the reported planner: decoded reference + camera registration, 64 decoding samples, no regrasp
+    'track': ('track', {'candidates': 16, 'generate': 16, 'execute': 1, 'tau': 0.25, 'decode': 64, 'attempts': 0}),
+    'track-blind': ('track', {'candidates': 16, 'generate': 16, 'execute': 1, 'tau': 0.25, 'decode': 64, 'attempts': 0,
+                              'register': 0}),  # no registration
+    # earlier planners, none above the baseline (see README.md)
     'gated': ('event', {'candidates': 16, 'generate': 16, 'execute': 1, 'tau': 0.25}),  # baseline + event-gated schedule
     'prompted': ('event', {'candidates': 16, 'generate': 16, 'execute': 1, 'tau': 0.25, 'prompt': 8}),  # + reference-prompted candidates
     'replay': ('event', {'candidates': 16, 'generate': 16, 'execute': 1, 'tau': 0.25, 'replay': 1}),  # + decoded move to the next box

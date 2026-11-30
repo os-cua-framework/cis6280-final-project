@@ -41,6 +41,40 @@ ablations on 150 scenes then showed that more decoding samples help and that reg
 ccb9443cc9b69ee8e81f5ccebe98bb2125391c6cb61510da31221feb9c5f3b8b  ...seed100000-n300-h1795.sample3.json
 ```
 
+## Experiments: `experiments/`
+
+The `evaluate.py` reports behind the ablations, the compute curve and the earlier planners, copied byte for
+byte from the branch `windows-results` (`outputs/sweep/`), each folder with a `commands.txt` that holds the
+exact command of every run. Same machine, 8 workers, sampler seed 0. Folder names are
+`<kind>-<hash of the agent code on the Windows checkout>`; the commit is the `code` field of each report.
+
+| folder | commit | scenes | config (besides candidates 16, generate 16, execute 1, tau 0.25) | mean boxes | `agent_s` |
+|---|---|---|---|---|---|
+| `goal-9ed5bc44` | `838e3f6` | 48 | course planner | 1.417 | 181.3 |
+| `goal-9ed5bc44` | `71e4a9f` | 150 | course planner | 1.533 | 178.5 |
+| `event-57cb91d1` | `838e3f6` | 48 | `gated` | 1.354 | 180.9 |
+| `event-467f211b` | `54703eb` | 48 | `gated`, placement counted once the hand lets go | 1.458 | 181.3 |
+| `event-467f211b` | `54703eb` | 48 | `prompted` (`prompt` 8) | 1.104 | 199.7 |
+| `event-3ef43048` | `d3f8fb6` | 48 | `replay` | 1.208 | 169.9 |
+| `event-fd1f802b` | `71e4a9f` | 48 | `carry` (`replay`, `lead`, `carry`) | 1.208 | 143.6 |
+| `track-317527b0` | `deeef39` | 150 | track, `decode` 16, registration needs both views | 1.900 | 0.8 * |
+| `track-2d614c85` | `c9a606b` | 150 | track, `decode` 16 | 2.073 | 0.8 * |
+| `track-2d614c85` | `c9a606b` | 150 | `register` 0 | 0.887 | 0.7 * |
+| `track-2d614c85` | `c9a606b` | 150 | `ahead` 0 | 1.967 | 0.8 * |
+| `track-2d614c85` | `c9a606b` | 150 | `attempts` 0 | 2.127 | 0.8 * |
+| `track-2d614c85` | `c9a606b` | 150 | `decode` 1 | 0.907 | 0.8 * |
+| `track-2d614c85` | `c9a606b` | 150 | `decode` 4 | 1.493 | 0.8 * |
+| `track-2d614c85` | `c9a606b` | 150 | `decode` 64 | 2.300 | 0.8 * |
+| `track-935edd5e` | `e4cf081` | 150 | `attempts` 0, `decode` 16 | 2.127 | 6.7 |
+| `track-935edd5e` | `e4cf081` | 150 | `attempts` 0, `decode` 64 | 2.353 | 10.5 |
+| `track-935edd5e` | `e4cf081` | 150 | `attempts` 0, `decode` 256 | 2.407 | 38.8 |
+| `track-935edd5e` | `e4cf081` | 150 | `attempts` 0, `decode` 1024 | 2.287 | 181.8 |
+
+\* Before commit `fe26f99` the reference was decoded in `reset()`, which `evaluate.py` does not time, so
+these `agent_s` values leave the decoding out. Use the `e4cf081` rows for compute.
+
+Traces, videos and run logs of these runs stay on `windows-results`.
+
 ## To disclose in the write-up
 
 Changes to `evaluate.py` relative to the course's version (scenes, seeds, horizon, target count and metric are
