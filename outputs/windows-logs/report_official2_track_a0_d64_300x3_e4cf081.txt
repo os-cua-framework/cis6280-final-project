@@ -1,0 +1,9 @@
+| variant | episodes | ≥1 | ≥2 | ≥3 | 4 | mean boxes | published baseline, same episodes | difference (95% CI) | P(≥2\|≥1) | P(≥3\|≥2) | agent_s | × baseline | vs track:{"attempts":0,"decode":64} (95% CI) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| track:{"attempts":0,"decode":64} | 900/900 | 96.7% | 79.7% | 43.1% | 11.7% | **2.311** | 1.409 | +0.902 (+0.813 to +0.990) | 82.4% | 54.1% | 9.8 |  |  |
+
+Published: one sample, no goal 1.27; baseline planner 1.41 (300 scenes x seeds 0, 2, 3).
+published baseline = the course's baseline run on the same scenes and sampler seeds (another machine, so not the same
+random draws). x baseline = agent_s ratio to the baseline run here on the same episodes; it only means something when
+both ran with the same number of workers. Confidence intervals are paired bootstraps over shared episodes.
+track:{"attempts":0,"decode":64}: Performance = 20/20 if the agent_s ratio is within 3x
