@@ -43,6 +43,7 @@ from assignment.training.planning.progress import SceneEvents, grow, hand_mask
 
 TRACE_FIELDS = ('cursor', 'mode', 'error_px', 'corrections', 'grasp', 'tries', 'gone')
 REPLAY, REGISTER, FINGERS, BASELINE = 0, 1, 2, 3
+BATCH = 256  # samples decoded at a time
 
 
 def hand_position(frame, least=30, margin=2):
@@ -86,23 +87,31 @@ class ReferenceTrackingAgent(GoalPlanningAgent):
         self._write_trace()
         super().reset(goal_frames, init_frame, seed)
         self.trace, self.episode, self.plan = [], seed, None
-        if self.goals is None:
-            return
-        frames = [np.asarray(init_frame)]+list(np.asarray(goal_frames))
+        # Decoding the reference is this planner's main computation. evaluate.py times step() only, so it is
+        # done in the first step rather than here, and `agent_s` includes it.
+        self.pending = None if self.goals is None else (np.asarray(init_frame), np.asarray(goal_frames), seed)
+
+    def _prepare(self, init_frame, goal_frames, seed):
+        frames = [init_frame]+list(goal_frames)
         path = torch.cat([self._encode(frames[0][None]), self.goals])
         # The reference's actions, read off its frames. Its own random numbers, so that decoding does not
         # change what the baseline planner would sample in an episode that falls back to it.
         generator = torch.Generator(self.device).manual_seed(int(seed or 0)+7919)
         latents = (path-self.z_mean)/self.z_std
         chunks = []
-        with torch.no_grad():
-            for i in range(len(self.goals)):
-                context = latents[i][None, None].expand(self.decode, self.policy.cfg.context, -1)
+        for i in range(len(self.goals)):
+            best, least = None, float('inf')
+            for start in range(0, self.decode, BATCH):  # in batches, to bound memory
+                k = min(BATCH, self.decode-start)
+                context = latents[i][None, None].expand(k, self.policy.cfg.context, -1)
                 samples = self.policy.sample(context, INTERVAL, self.n_steps, self.lag, generator)
                 with self._autocast():
-                    pred = self.encoder.rollout(path[i][None, None].expand(self.decode, 1, -1),
+                    pred = self.encoder.rollout(path[i][None, None].expand(k, 1, -1),
                                                 self.encoder.action_encoder(samples), INTERVAL)
-                chunks.append(samples[int((pred[:, -1].float()-path[i+1]).square().sum(-1).argmin())])
+                cost = (pred[:, -1].float()-path[i+1]).square().sum(-1)
+                if float(cost.min()) < least:
+                    best, least = samples[int(cost.argmin())], float(cost.min())
+            chunks.append(best)
         raw = np.clip(torch.cat(chunks).cpu().numpy()*self.a_std+self.a_mean, -1, 1).reshape(-1, STRIDE, RAW_ACTION_DIM)
         steps = raw.sum(1)
         fingers = steps[:, WRIST:].mean(1)
@@ -126,7 +135,7 @@ class ReferenceTrackingAgent(GoalPlanningAgent):
                     self.stops[INTERVAL*before] = before
                 if after != before and after < len(usable) and usable[after] and INTERVAL*after-begin <= ahead:
                     self.stops[begin] = after
-        events = SceneEvents(frames[0], np.asarray(goal_frames))
+        events = SceneEvents(frames[0], goal_frames)
         self.events = events if events.ok and len(events.pick_times) == len(grasps) else None
         self.cursor, self.mode, self.done = 0, REPLAY, set()
         self.odometer, self.fingers = np.zeros(WRIST), np.zeros(RAW_ACTION_DIM-WRIST)
@@ -224,6 +233,9 @@ class ReferenceTrackingAgent(GoalPlanningAgent):
     def step(self, frame):
         if self.goals is None:
             raise RuntimeError('Call agent.reset(goal_frames, init_frame) before step().')
+        if self.pending is not None:
+            pending, self.pending = self.pending, None
+            self._prepare(*pending)
         if self.plan is None:
             return super().step(frame)
         position = hand_position(frame)
