@@ -200,6 +200,8 @@ class EventPlanningAgent(GoalPlanningAgent):
                 start, stop, travel = self.transits[key[1]]
                 gap = np.linalg.norm(np.concatenate([np.zeros((1, WRIST)), travel])-self.since, axis=1)
                 self.cursor, self.until, self.queue = start+int(gap.argmin()), stop, []
+                if self.cursor >= self.until:
+                    self.cursor = None  # the hand is already as far as the stretch goes
         self.placed = False
         if self.cursor is not None:
             self.phase = self.cursor/INTERVAL
