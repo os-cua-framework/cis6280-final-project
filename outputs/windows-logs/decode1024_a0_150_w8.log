@@ -1,0 +1,51 @@
+=== track:{"attempts":0,"decode":1024}: python -m assignment.training.planning.evaluate checkpoints/policy/df-smwm-c1-sigma04/policy.pt --world-model checkpoints/jepa/smwm-c3/model.pt --kind track --goals dataset/goals/scripted-val300-every80/goals.npz --scenes 150 --target-count 4 --horizon 1795 --sample-seeds 0 --configs '{"candidates":16,"generate":16,"execute":1,"tau":0.25,"decode":1024,"attempts":0}' --gpus 0 --workers 8 --videos 0 --out-dir 'C:\cis6280\outputs\sweep\track-935edd5e' --resume
+{"progress": "1/150", "resumed": 0, "mean_max_placed": 1.0, "agent_s": 183.0, "seconds": 196.9, "minutes": 3.4, "eta_minutes": 500.1}
+{"progress": "9/150", "resumed": 0, "mean_max_placed": 2.333, "agent_s": 189.278, "seconds": 201.567, "minutes": 6.4, "eta_minutes": 99.8}
+{"progress": "17/150", "resumed": 0, "mean_max_placed": 2.412, "agent_s": 189.7, "seconds": 202.994, "minutes": 9.6, "eta_minutes": 74.8}
+{"progress": "24/150", "resumed": 0, "mean_max_placed": 2.333, "agent_s": 188.171, "seconds": 201.908, "minutes": 10.6, "eta_minutes": 55.7}
+{"progress": "25/150", "resumed": 0, "mean_max_placed": 2.36, "agent_s": 187.588, "seconds": 201.484, "minutes": 12.8, "eta_minutes": 63.8}
+{"progress": "30/150", "resumed": 0, "mean_max_placed": 2.367, "agent_s": 186.83, "seconds": 200.76, "minutes": 13.8, "eta_minutes": 55.4}
+{"progress": "33/150", "resumed": 0, "mean_max_placed": 2.394, "agent_s": 186.597, "seconds": 200.612, "minutes": 16.0, "eta_minutes": 56.6}
+{"progress": "37/150", "resumed": 0, "mean_max_placed": 2.351, "agent_s": 185.873, "seconds": 200.008, "minutes": 17.1, "eta_minutes": 52.3}
+{"progress": "41/150", "resumed": 0, "mean_max_placed": 2.317, "agent_s": 185.954, "seconds": 200.11, "minutes": 19.2, "eta_minutes": 51.0}
+{"progress": "45/150", "resumed": 0, "mean_max_placed": 2.333, "agent_s": 185.424, "seconds": 199.711, "minutes": 20.5, "eta_minutes": 47.9}
+{"progress": "49/150", "resumed": 0, "mean_max_placed": 2.367, "agent_s": 185.251, "seconds": 199.604, "minutes": 22.4, "eta_minutes": 46.2}
+{"progress": "53/150", "resumed": 0, "mean_max_placed": 2.377, "agent_s": 184.734, "seconds": 199.238, "minutes": 23.8, "eta_minutes": 43.5}
+{"progress": "57/150", "resumed": 0, "mean_max_placed": 2.368, "agent_s": 184.782, "seconds": 199.286, "minutes": 25.6, "eta_minutes": 41.7}
+{"progress": "61/150", "resumed": 0, "mean_max_placed": 2.426, "agent_s": 184.466, "seconds": 199.093, "minutes": 27.2, "eta_minutes": 39.7}
+{"progress": "65/150", "resumed": 0, "mean_max_placed": 2.446, "agent_s": 184.489, "seconds": 199.142, "minutes": 28.8, "eta_minutes": 37.6}
+{"progress": "69/150", "resumed": 0, "mean_max_placed": 2.42, "agent_s": 184.325, "seconds": 199.03, "minutes": 30.6, "eta_minutes": 35.9}
+{"progress": "73/150", "resumed": 0, "mean_max_placed": 2.397, "agent_s": 184.3, "seconds": 199.034, "minutes": 32.0, "eta_minutes": 33.8}
+{"progress": "76/150", "resumed": 0, "mean_max_placed": 2.382, "agent_s": 184.145, "seconds": 198.875, "minutes": 33.0, "eta_minutes": 32.1}
+{"progress": "79/150", "resumed": 0, "mean_max_placed": 2.38, "agent_s": 184.119, "seconds": 198.859, "minutes": 34.0, "eta_minutes": 30.6}
+{"progress": "81/150", "resumed": 0, "mean_max_placed": 2.37, "agent_s": 184.004, "seconds": 198.774, "minutes": 35.1, "eta_minutes": 29.9}
+{"progress": "84/150", "resumed": 0, "mean_max_placed": 2.345, "agent_s": 183.874, "seconds": 198.69, "minutes": 36.4, "eta_minutes": 28.6}
+{"progress": "86/150", "resumed": 0, "mean_max_placed": 2.337, "agent_s": 183.923, "seconds": 198.748, "minutes": 37.4, "eta_minutes": 27.8}
+{"progress": "90/150", "resumed": 0, "mean_max_placed": 2.356, "agent_s": 183.962, "seconds": 198.799, "minutes": 38.7, "eta_minutes": 25.8}
+{"progress": "92/150", "resumed": 0, "mean_max_placed": 2.348, "agent_s": 183.802, "seconds": 198.653, "minutes": 39.7, "eta_minutes": 25.1}
+{"progress": "96/150", "resumed": 0, "mean_max_placed": 2.312, "agent_s": 183.818, "seconds": 198.672, "minutes": 41.2, "eta_minutes": 23.2}
+{"progress": "100/150", "resumed": 0, "mean_max_placed": 2.29, "agent_s": 183.61, "seconds": 198.48, "minutes": 43.1, "eta_minutes": 21.6}
+{"progress": "103/150", "resumed": 0, "mean_max_placed": 2.252, "agent_s": 183.941, "seconds": 198.789, "minutes": 44.2, "eta_minutes": 20.1}
+{"progress": "106/150", "resumed": 0, "mean_max_placed": 2.255, "agent_s": 183.83, "seconds": 198.687, "minutes": 45.2, "eta_minutes": 18.8}
+{"progress": "108/150", "resumed": 0, "mean_max_placed": 2.269, "agent_s": 183.804, "seconds": 198.689, "minutes": 46.5, "eta_minutes": 18.1}
+{"progress": "111/150", "resumed": 0, "mean_max_placed": 2.279, "agent_s": 183.741, "seconds": 198.637, "minutes": 47.7, "eta_minutes": 16.8}
+{"progress": "116/150", "resumed": 0, "mean_max_placed": 2.276, "agent_s": 183.955, "seconds": 198.908, "minutes": 49.7, "eta_minutes": 14.6}
+{"progress": "118/150", "resumed": 0, "mean_max_placed": 2.271, "agent_s": 183.801, "seconds": 198.771, "minutes": 50.8, "eta_minutes": 13.8}
+{"progress": "124/150", "resumed": 0, "mean_max_placed": 2.306, "agent_s": 183.831, "seconds": 198.856, "minutes": 53.1, "eta_minutes": 11.1}
+{"progress": "127/150", "resumed": 0, "mean_max_placed": 2.283, "agent_s": 183.613, "seconds": 198.661, "minutes": 54.1, "eta_minutes": 9.8}
+{"progress": "132/150", "resumed": 0, "mean_max_placed": 2.273, "agent_s": 183.492, "seconds": 198.552, "minutes": 56.2, "eta_minutes": 7.7}
+{"progress": "135/150", "resumed": 0, "mean_max_placed": 2.281, "agent_s": 183.407, "seconds": 198.505, "minutes": 57.5, "eta_minutes": 6.4}
+{"progress": "140/150", "resumed": 0, "mean_max_placed": 2.271, "agent_s": 183.329, "seconds": 198.414, "minutes": 59.5, "eta_minutes": 4.3}
+{"progress": "143/150", "resumed": 0, "mean_max_placed": 2.28, "agent_s": 183.097, "seconds": 198.241, "minutes": 60.7, "eta_minutes": 3.0}
+{"progress": "148/150", "resumed": 0, "mean_max_placed": 2.277, "agent_s": 182.795, "seconds": 197.852, "minutes": 62.0, "eta_minutes": 0.8}
+{"progress": "150/150", "resumed": 0, "mean_max_placed": 2.287, "agent_s": 181.767, "seconds": 196.721, "minutes": 62.1, "eta_minutes": 0.0}
+{"policy": "checkpoints\\policy\\df-smwm-c1-sigma04\\policy.pt", "config": {"candidates": 16, "generate": 16, "execute": 1, "tau": 0.25, "decode": 1024, "attempts": 0}, "sample_seed": 0, "episodes": 150, "success": 0.05333333333333334, "reached": {"placed>=1": 1.0, "placed>=2": 0.8066666666666666, "placed>=3": 0.38, "placed>=4": 0.1}, "max_placed_hist": {"1": 29, "2": 64, "3": 42, "4": 15}, "grasped": 1.0, "lifted": 1.0, "mean_steps_success": 1618.75, "ground_fall_episodes": 0.14666666666666667, "mean_max_placed": 2.2866666666666666, "wall_s": 3725.5}
+| variant | episodes | ≥1 | ≥2 | ≥3 | 4 | mean boxes | published baseline, same episodes | difference (95% CI) | P(≥2\|≥1) | P(≥3\|≥2) | agent_s | × baseline | vs track:{"attempts":0,"decode":1024} (95% CI) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| track:{"attempts":0,"decode":1024} | 150/150 | 100.0% | 80.7% | 38.0% | 10.0% | **2.287** | 1.460 | +0.827 (+0.607 to +1.047) | 80.7% | 47.1% | 181.8 |  |  |
+
+Published: one sample, no goal 1.27; baseline planner 1.41 (300 scenes x seeds 0, 2, 3).
+published baseline = the course's baseline run on the same scenes and sampler seeds (another machine, so not the same
+random draws). x baseline = agent_s ratio to the baseline run here on the same episodes; it only means something when
+both ran with the same number of workers. Confidence intervals are paired bootstraps over shared episodes.
+exit=0

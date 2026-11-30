@@ -42,3 +42,5 @@ The .log files are stdout+stderr of sweep.py with PYTHONIOENCODING=utf-8; the la
 | decode_a0_150_w8_part2.log | sweep.py run track:{attempts:0,decode:16} --scenes 150 --workers 8; the loop was stopped before decode 1024 on request, so there is no exit line | e4cf081 |
 | official2_track_a0_d64_300x3_w8.log | OFFICIAL (final): sweep.py run track:{attempts:0,decode:64} --scenes 300 --seeds 0 2 3 --workers 8 --out results (folder results/track-935edd5e) | e4cf081 |
 | report_official2_track_a0_d64_300x3_e4cf081.txt | OFFICIAL (final): sweep.py report track:{attempts:0,decode:64} --scenes 300 --seeds 0 2 3 --out results | e4cf081 |
+| decode1024_a0_150_w8.log | sweep.py run track:{attempts:0,decode:1024} --scenes 150 --workers 8 (folder track-935edd5e) | e4cf081 |
+| report_decode_curve150_e4cf081.txt | sweep.py report track:{attempts:0,decode:16/64/256/1024} baseline --scenes 150 (first 7 lines) | e4cf081 |
