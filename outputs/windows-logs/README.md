@@ -35,3 +35,5 @@ The .log files are stdout+stderr of sweep.py with PYTHONIOENCODING=utf-8; the la
 | report_track_baseline48_c9a606b.txt | sweep.py report track baseline --scenes 48 (first 4 lines) | c9a606b |
 | official_track300x3_w8.log | OFFICIAL: sweep.py run track --scenes 300 --seeds 0 2 3 --workers 8 --out results (folder results/track-2d614c85) | c9a606b |
 | report_official_track300x3_c9a606b.txt | OFFICIAL: sweep.py report track --scenes 300 --seeds 0 2 3 --out results | c9a606b |
+| ablations150_w8.log | sweep.py run track:{register:0} / {ahead:0} / {attempts:0} / {decode:1} / {decode:4} / {decode:64} --scenes 150 --workers 8, one after another (folder track-2d614c85) | c9a606b |
+| report_ablations150_c9a606b.txt | sweep.py report track and the six variants and baseline --scenes 150 (first 10 lines) | c9a606b |

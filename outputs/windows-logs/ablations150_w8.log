@@ -1,0 +1,103 @@
+##### track:{"register":0}
+=== track:{"register":0}: python -m assignment.training.planning.evaluate checkpoints/policy/df-smwm-c1-sigma04/policy.pt --world-model checkpoints/jepa/smwm-c3/model.pt --kind track --goals dataset/goals/scripted-val300-every80/goals.npz --scenes 150 --target-count 4 --horizon 1795 --sample-seeds 0 --configs '{"candidates":16,"generate":16,"execute":1,"tau":0.25,"decode":16,"register":0}' --gpus 0 --workers 8 --videos 0 --out-dir 'C:\cis6280\outputs\sweep\track-2d614c85' --resume
+{"progress": "28/150", "resumed": 0, "mean_max_placed": 0.857, "agent_s": 0.736, "seconds": 7.925, "minutes": 1.1, "eta_minutes": 4.7}
+{"progress": "71/150", "resumed": 0, "mean_max_placed": 0.901, "agent_s": 0.739, "seconds": 7.954, "minutes": 2.2, "eta_minutes": 2.4}
+{"progress": "111/150", "resumed": 0, "mean_max_placed": 0.964, "agent_s": 0.741, "seconds": 8.022, "minutes": 3.2, "eta_minutes": 1.1}
+{"progress": "150/150", "resumed": 0, "mean_max_placed": 0.887, "agent_s": 0.737, "seconds": 7.907, "minutes": 4.2, "eta_minutes": 0.0}
+{"policy": "checkpoints\\policy\\df-smwm-c1-sigma04\\policy.pt", "config": {"candidates": 16, "generate": 16, "execute": 1, "tau": 0.25, "decode": 16, "register": 0}, "sample_seed": 0, "episodes": 150, "success": 0.006666666666666667, "reached": {"placed>=1": 0.5733333333333334, "placed>=2": 0.26, "placed>=3": 0.04666666666666667, "placed>=4": 0.006666666666666667}, "max_placed_hist": {"0": 64, "1": 47, "2": 32, "3": 6, "4": 1}, "grasped": 0.96, "lifted": 0.6733333333333333, "mean_steps_success": 1482.0, "ground_fall_episodes": 0.03333333333333333, "mean_max_placed": 0.8866666666666667, "wall_s": 250.2}
+| variant | episodes | ≥1 | ≥2 | ≥3 | 4 | mean boxes | published baseline, same episodes | difference (95% CI) | P(≥2\|≥1) | P(≥3\|≥2) | agent_s | × baseline | vs track:{"register":0} (95% CI) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| track:{"register":0} | 150/150 | 57.3% | 26.0% | 4.7% | 0.7% | **0.887** | 1.460 | -0.573 (-0.787 to -0.353) | 45.3% | 17.9% | 0.7 |  |  |
+
+Published: one sample, no goal 1.27; baseline planner 1.41 (300 scenes x seeds 0, 2, 3).
+published baseline = the course's baseline run on the same scenes and sampler seeds (another machine, so not the same
+random draws). x baseline = agent_s ratio to the baseline run here on the same episodes; it only means something when
+both ran with the same number of workers. Confidence intervals are paired bootstraps over shared episodes.
+exit=0 (track:{"register":0})
+##### track:{"ahead":0}
+=== track:{"ahead":0}: python -m assignment.training.planning.evaluate checkpoints/policy/df-smwm-c1-sigma04/policy.pt --world-model checkpoints/jepa/smwm-c3/model.pt --kind track --goals dataset/goals/scripted-val300-every80/goals.npz --scenes 150 --target-count 4 --horizon 1795 --sample-seeds 0 --configs '{"candidates":16,"generate":16,"execute":1,"tau":0.25,"decode":16,"ahead":0}' --gpus 0 --workers 8 --videos 0 --out-dir 'C:\cis6280\outputs\sweep\track-2d614c85' --resume
+{"progress": "26/150", "resumed": 0, "mean_max_placed": 2.154, "agent_s": 0.773, "seconds": 9.154, "minutes": 1.2, "eta_minutes": 5.7}
+{"progress": "61/150", "resumed": 0, "mean_max_placed": 2.049, "agent_s": 0.78, "seconds": 9.003, "minutes": 2.2, "eta_minutes": 3.3}
+{"progress": "100/150", "resumed": 0, "mean_max_placed": 2.01, "agent_s": 0.781, "seconds": 9.006, "minutes": 3.3, "eta_minutes": 1.6}
+{"progress": "140/150", "resumed": 0, "mean_max_placed": 1.936, "agent_s": 0.784, "seconds": 8.99, "minutes": 4.3, "eta_minutes": 0.3}
+{"progress": "150/150", "resumed": 0, "mean_max_placed": 1.967, "agent_s": 0.781, "seconds": 8.992, "minutes": 4.6, "eta_minutes": 0.0}
+{"policy": "checkpoints\\policy\\df-smwm-c1-sigma04\\policy.pt", "config": {"candidates": 16, "generate": 16, "execute": 1, "tau": 0.25, "decode": 16, "ahead": 0}, "sample_seed": 0, "episodes": 150, "success": 0.07333333333333333, "reached": {"placed>=1": 0.8933333333333333, "placed>=2": 0.6533333333333333, "placed>=3": 0.30666666666666664, "placed>=4": 0.11333333333333333}, "max_placed_hist": {"0": 16, "1": 36, "2": 52, "3": 29, "4": 17}, "grasped": 1.0, "lifted": 0.9666666666666667, "mean_steps_success": 1534.4545454545455, "ground_fall_episodes": 0.03333333333333333, "mean_max_placed": 1.9666666666666666, "wall_s": 274.8}
+| variant | episodes | ≥1 | ≥2 | ≥3 | 4 | mean boxes | published baseline, same episodes | difference (95% CI) | P(≥2\|≥1) | P(≥3\|≥2) | agent_s | × baseline | vs track:{"ahead":0} (95% CI) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| track:{"ahead":0} | 150/150 | 89.3% | 65.3% | 30.7% | 11.3% | **1.967** | 1.460 | +0.507 (+0.280 to +0.727) | 73.1% | 46.9% | 0.8 |  |  |
+
+Published: one sample, no goal 1.27; baseline planner 1.41 (300 scenes x seeds 0, 2, 3).
+published baseline = the course's baseline run on the same scenes and sampler seeds (another machine, so not the same
+random draws). x baseline = agent_s ratio to the baseline run here on the same episodes; it only means something when
+both ran with the same number of workers. Confidence intervals are paired bootstraps over shared episodes.
+exit=0 (track:{"ahead":0})
+##### track:{"attempts":0}
+=== track:{"attempts":0}: python -m assignment.training.planning.evaluate checkpoints/policy/df-smwm-c1-sigma04/policy.pt --world-model checkpoints/jepa/smwm-c3/model.pt --kind track --goals dataset/goals/scripted-val300-every80/goals.npz --scenes 150 --target-count 4 --horizon 1795 --sample-seeds 0 --configs '{"candidates":16,"generate":16,"execute":1,"tau":0.25,"decode":16,"attempts":0}' --gpus 0 --workers 8 --videos 0 --out-dir 'C:\cis6280\outputs\sweep\track-2d614c85' --resume
+{"progress": "26/150", "resumed": 0, "mean_max_placed": 2.154, "agent_s": 0.788, "seconds": 9.192, "minutes": 1.2, "eta_minutes": 5.7}
+{"progress": "61/150", "resumed": 0, "mean_max_placed": 2.098, "agent_s": 0.782, "seconds": 8.969, "minutes": 2.2, "eta_minutes": 3.2}
+{"progress": "97/150", "resumed": 0, "mean_max_placed": 2.124, "agent_s": 0.785, "seconds": 9.064, "minutes": 3.3, "eta_minutes": 1.8}
+{"progress": "136/150", "resumed": 0, "mean_max_placed": 2.125, "agent_s": 0.785, "seconds": 9.047, "minutes": 4.3, "eta_minutes": 0.4}
+{"progress": "150/150", "resumed": 0, "mean_max_placed": 2.127, "agent_s": 0.783, "seconds": 9.049, "minutes": 4.7, "eta_minutes": 0.0}
+{"policy": "checkpoints\\policy\\df-smwm-c1-sigma04\\policy.pt", "config": {"candidates": 16, "generate": 16, "execute": 1, "tau": 0.25, "decode": 16, "attempts": 0}, "sample_seed": 0, "episodes": 150, "success": 0.08, "reached": {"placed>=1": 0.9466666666666667, "placed>=2": 0.7466666666666667, "placed>=3": 0.3333333333333333, "placed>=4": 0.1}, "max_placed_hist": {"0": 8, "1": 30, "2": 62, "3": 35, "4": 15}, "grasped": 1.0, "lifted": 1.0, "mean_steps_success": 1597.0, "ground_fall_episodes": 0.04666666666666667, "mean_max_placed": 2.1266666666666665, "wall_s": 281.3}
+| variant | episodes | ≥1 | ≥2 | ≥3 | 4 | mean boxes | published baseline, same episodes | difference (95% CI) | P(≥2\|≥1) | P(≥3\|≥2) | agent_s | × baseline | vs track:{"attempts":0} (95% CI) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| track:{"attempts":0} | 150/150 | 94.7% | 74.7% | 33.3% | 10.0% | **2.127** | 1.460 | +0.667 (+0.447 to +0.893) | 78.9% | 44.6% | 0.8 |  |  |
+
+Published: one sample, no goal 1.27; baseline planner 1.41 (300 scenes x seeds 0, 2, 3).
+published baseline = the course's baseline run on the same scenes and sampler seeds (another machine, so not the same
+random draws). x baseline = agent_s ratio to the baseline run here on the same episodes; it only means something when
+both ran with the same number of workers. Confidence intervals are paired bootstraps over shared episodes.
+exit=0 (track:{"attempts":0})
+##### track:{"decode":1}
+=== track:{"decode":1}: python -m assignment.training.planning.evaluate checkpoints/policy/df-smwm-c1-sigma04/policy.pt --world-model checkpoints/jepa/smwm-c3/model.pt --kind track --goals dataset/goals/scripted-val300-every80/goals.npz --scenes 150 --target-count 4 --horizon 1795 --sample-seeds 0 --configs '{"candidates":16,"generate":16,"execute":1,"tau":0.25,"decode":1}' --gpus 0 --workers 8 --videos 0 --out-dir 'C:\cis6280\outputs\sweep\track-2d614c85' --resume
+{"progress": "33/150", "resumed": 0, "mean_max_placed": 0.879, "agent_s": 0.812, "seconds": 7.806, "minutes": 1.0, "eta_minutes": 3.6}
+{"progress": "77/150", "resumed": 0, "mean_max_placed": 0.948, "agent_s": 0.809, "seconds": 7.856, "minutes": 2.0, "eta_minutes": 1.9}
+{"progress": "121/150", "resumed": 0, "mean_max_placed": 0.959, "agent_s": 0.803, "seconds": 7.909, "minutes": 3.0, "eta_minutes": 0.7}
+{"progress": "150/150", "resumed": 0, "mean_max_placed": 0.907, "agent_s": 0.799, "seconds": 7.855, "minutes": 3.7, "eta_minutes": 0.0}
+{"policy": "checkpoints\\policy\\df-smwm-c1-sigma04\\policy.pt", "config": {"candidates": 16, "generate": 16, "execute": 1, "tau": 0.25, "decode": 1}, "sample_seed": 0, "episodes": 150, "success": 0.0, "reached": {"placed>=1": 0.6266666666666667, "placed>=2": 0.26666666666666666, "placed>=3": 0.013333333333333334, "placed>=4": 0.0}, "max_placed_hist": {"0": 56, "1": 54, "2": 38, "3": 2}, "grasped": 0.9933333333333333, "lifted": 0.8733333333333333, "mean_steps_success": null, "ground_fall_episodes": 0.09333333333333334, "mean_max_placed": 0.9066666666666666, "wall_s": 221.2}
+| variant | episodes | ≥1 | ≥2 | ≥3 | 4 | mean boxes | published baseline, same episodes | difference (95% CI) | P(≥2\|≥1) | P(≥3\|≥2) | agent_s | × baseline | vs track:{"decode":1} (95% CI) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| track:{"decode":1} | 150/150 | 62.7% | 26.7% | 1.3% | 0.0% | **0.907** | 1.460 | -0.553 (-0.767 to -0.340) | 42.6% | 5.0% | 0.8 |  |  |
+
+Published: one sample, no goal 1.27; baseline planner 1.41 (300 scenes x seeds 0, 2, 3).
+published baseline = the course's baseline run on the same scenes and sampler seeds (another machine, so not the same
+random draws). x baseline = agent_s ratio to the baseline run here on the same episodes; it only means something when
+both ran with the same number of workers. Confidence intervals are paired bootstraps over shared episodes.
+exit=0 (track:{"decode":1})
+##### track:{"decode":4}
+=== track:{"decode":4}: python -m assignment.training.planning.evaluate checkpoints/policy/df-smwm-c1-sigma04/policy.pt --world-model checkpoints/jepa/smwm-c3/model.pt --kind track --goals dataset/goals/scripted-val300-every80/goals.npz --scenes 150 --target-count 4 --horizon 1795 --sample-seeds 0 --configs '{"candidates":16,"generate":16,"execute":1,"tau":0.25,"decode":4}' --gpus 0 --workers 8 --videos 0 --out-dir 'C:\cis6280\outputs\sweep\track-2d614c85' --resume
+{"progress": "26/150", "resumed": 0, "mean_max_placed": 1.538, "agent_s": 0.838, "seconds": 8.815, "minutes": 1.0, "eta_minutes": 4.9}
+{"progress": "62/150", "resumed": 0, "mean_max_placed": 1.516, "agent_s": 0.848, "seconds": 8.839, "minutes": 2.0, "eta_minutes": 2.9}
+{"progress": "102/150", "resumed": 0, "mean_max_placed": 1.529, "agent_s": 0.855, "seconds": 9.071, "minutes": 3.0, "eta_minutes": 1.4}
+{"progress": "138/150", "resumed": 0, "mean_max_placed": 1.514, "agent_s": 0.849, "seconds": 9.06, "minutes": 4.1, "eta_minutes": 0.4}
+{"progress": "150/150", "resumed": 0, "mean_max_placed": 1.493, "agent_s": 0.845, "seconds": 9.017, "minutes": 4.4, "eta_minutes": 0.0}
+{"policy": "checkpoints\\policy\\df-smwm-c1-sigma04\\policy.pt", "config": {"candidates": 16, "generate": 16, "execute": 1, "tau": 0.25, "decode": 4}, "sample_seed": 0, "episodes": 150, "success": 0.03333333333333333, "reached": {"placed>=1": 0.8133333333333334, "placed>=2": 0.4866666666666667, "placed>=3": 0.14666666666666667, "placed>=4": 0.04666666666666667}, "max_placed_hist": {"0": 28, "1": 49, "2": 51, "3": 15, "4": 7}, "grasped": 1.0, "lifted": 0.9466666666666667, "mean_steps_success": 1587.6, "ground_fall_episodes": 0.16, "mean_max_placed": 1.4933333333333334, "wall_s": 261.1}
+| variant | episodes | ≥1 | ≥2 | ≥3 | 4 | mean boxes | published baseline, same episodes | difference (95% CI) | P(≥2\|≥1) | P(≥3\|≥2) | agent_s | × baseline | vs track:{"decode":4} (95% CI) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| track:{"decode":4} | 150/150 | 81.3% | 48.7% | 14.7% | 4.7% | **1.493** | 1.460 | +0.033 (-0.180 to +0.267) | 59.8% | 30.1% | 0.8 |  |  |
+
+Published: one sample, no goal 1.27; baseline planner 1.41 (300 scenes x seeds 0, 2, 3).
+published baseline = the course's baseline run on the same scenes and sampler seeds (another machine, so not the same
+random draws). x baseline = agent_s ratio to the baseline run here on the same episodes; it only means something when
+both ran with the same number of workers. Confidence intervals are paired bootstraps over shared episodes.
+exit=0 (track:{"decode":4})
+##### track:{"decode":64}
+=== track:{"decode":64}: python -m assignment.training.planning.evaluate checkpoints/policy/df-smwm-c1-sigma04/policy.pt --world-model checkpoints/jepa/smwm-c3/model.pt --kind track --goals dataset/goals/scripted-val300-every80/goals.npz --scenes 150 --target-count 4 --horizon 1795 --sample-seeds 0 --configs '{"candidates":16,"generate":16,"execute":1,"tau":0.25,"decode":64}' --gpus 0 --workers 8 --videos 0 --out-dir 'C:\cis6280\outputs\sweep\track-2d614c85' --resume
+{"progress": "17/150", "resumed": 0, "mean_max_placed": 2.588, "agent_s": 0.8, "seconds": 10.171, "minutes": 1.1, "eta_minutes": 8.6}
+{"progress": "43/150", "resumed": 0, "mean_max_placed": 2.581, "agent_s": 0.805, "seconds": 10.188, "minutes": 2.1, "eta_minutes": 5.3}
+{"progress": "62/150", "resumed": 0, "mean_max_placed": 2.532, "agent_s": 0.805, "seconds": 10.202, "minutes": 3.1, "eta_minutes": 4.5}
+{"progress": "90/150", "resumed": 0, "mean_max_placed": 2.411, "agent_s": 0.808, "seconds": 10.287, "minutes": 4.2, "eta_minutes": 2.8}
+{"progress": "119/150", "resumed": 0, "mean_max_placed": 2.336, "agent_s": 0.81, "seconds": 10.33, "minutes": 5.3, "eta_minutes": 1.4}
+{"progress": "148/150", "resumed": 0, "mean_max_placed": 2.304, "agent_s": 0.809, "seconds": 10.355, "minutes": 6.4, "eta_minutes": 0.1}
+{"progress": "150/150", "resumed": 0, "mean_max_placed": 2.3, "agent_s": 0.807, "seconds": 10.325, "minutes": 6.4, "eta_minutes": 0.0}
+{"policy": "checkpoints\\policy\\df-smwm-c1-sigma04\\policy.pt", "config": {"candidates": 16, "generate": 16, "execute": 1, "tau": 0.25, "decode": 64}, "sample_seed": 0, "episodes": 150, "success": 0.08, "reached": {"placed>=1": 0.96, "placed>=2": 0.82, "placed>=3": 0.42, "placed>=4": 0.1}, "max_placed_hist": {"0": 6, "1": 21, "2": 60, "3": 48, "4": 15}, "grasped": 1.0, "lifted": 0.9933333333333333, "mean_steps_success": 1627.75, "ground_fall_episodes": 0.08, "mean_max_placed": 2.3, "wall_s": 382.2}
+| variant | episodes | ≥1 | ≥2 | ≥3 | 4 | mean boxes | published baseline, same episodes | difference (95% CI) | P(≥2\|≥1) | P(≥3\|≥2) | agent_s | × baseline | vs track:{"decode":64} (95% CI) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| track:{"decode":64} | 150/150 | 96.0% | 82.0% | 42.0% | 10.0% | **2.300** | 1.460 | +0.840 (+0.607 to +1.073) | 85.4% | 51.2% | 0.8 |  |  |
+
+Published: one sample, no goal 1.27; baseline planner 1.41 (300 scenes x seeds 0, 2, 3).
+published baseline = the course's baseline run on the same scenes and sampler seeds (another machine, so not the same
+random draws). x baseline = agent_s ratio to the baseline run here on the same episodes; it only means something when
+both ran with the same number of workers. Confidence intervals are paired bootstraps over shared episodes.
+exit=0 (track:{"decode":64})
+ALL_DONE
