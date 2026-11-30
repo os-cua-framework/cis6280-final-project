@@ -12,16 +12,24 @@ always in one of two steps, and it aims at the part of the reference that shows 
 
   fetch a box   the reference frames in which the hand goes to the first box (in the reference's order)
                 that is still on the table and takes it; left when any box leaves the table
-  place it      the reference frames in which the hand brings a box to a tower of the present height;
-                left when the tower has grown by the box that was taken
+  place it      the reference frames in which the hand brings a box to a tower of the present height,
+                lets go and leaves; left when the tower has grown by the box that was taken and the
+                hand is out of the way
 
 Within a step a clock runs through those frames at the reference's pace and stops at the last one. If
 it has stood there for `patience` blocks, or a box that seemed taken is back on the table, it goes `back`
 subgoal intervals and the step is tried again; after `attempts` retries the box is given up.
 
-Candidates, world-model rollout and cost are the baseline's. The target is the reference latent one
-subgoal interval ahead of the clock (interpolated between subgoal frames), never beyond the step's last
-frame. When the reference's scene changes cannot be read from its frames, the episode runs the baseline.
+Idle states. After a placement the policy often stops: conditioned on the frame it sees, nearly all of its
+samples keep the hand where it is, so there is nothing to select. `prompt` extra candidates are therefore
+sampled from the same frozen policy conditioned on reference latents instead (the subgoal frames just
+before and after the clock), which show what the reference does at this point of this step. Every
+candidate is rolled out by the world model from the real current latent and scored the same way; a
+prompted candidate is executed only if its cost is at least `gain` lower than the best ordinary one.
+
+World-model rollout and cost are the baseline's. The target is the reference latent one subgoal interval
+ahead of the clock (interpolated between subgoal frames), never beyond the step's last frame. When the
+reference's scene changes cannot be read from its frames, the episode runs the baseline's subgoal rule.
 """
 import os
 from pathlib import Path
@@ -36,14 +44,16 @@ from assignment.training.planning.progress import SceneEvents
 INTERVAL = 16  # action blocks between two subgoal frames (80 control steps)
 FETCH, PLACE, DONE = 0, 1, 2
 TRACE_ENV = 'PLANNER_TRACE_DIR'
-TRACE_FIELDS = ('phase', 'target', 'step', 'box', 'taken', 'tower', 'given_up', 'wait', 'fill', 'best_cost', 'median_cost')
+TRACE_FIELDS = ('phase', 'target', 'step', 'box', 'taken', 'tower', 'given_up', 'wait', 'fill', 'best_cost', 'median_cost', 'prompted')
+CLEAR = 20  # hand pixels in the tower band below which the hand counts as out of the way
 
 
 class EventPlanningAgent(GoalPlanningAgent):
     def __init__(self, policy_path, device='cuda', candidates=16, tau=.25, gate=1, lookahead=1., patience=16, back=1.5,
-                 attempts=2, hold=2, release=4, **kwargs):
+                 attempts=2, hold=2, release=4, prompt=0, gain=.25, **kwargs):
         self.gate, self.lookahead, self.patience, self.back = bool(gate), float(lookahead), int(patience), float(back)
         self.attempts, self.hold, self.release = int(attempts), int(hold), int(release)
+        self.prompt, self.gain = int(prompt), float(gain)
         self.events, self.trace, self.episode = None, [], None
         super().__init__(policy_path, device, candidates, tau, **kwargs)
 
@@ -52,6 +62,7 @@ class EventPlanningAgent(GoalPlanningAgent):
         super().reset(goal_frames, init_frame, seed)
         self.trace, self.episode, self.events = [], seed, None
         self.phase, self.target, self.step_key, self.wait, self.fill = 0., 0., (FETCH, 0), 0, 0
+        self.standing, self.prompted = False, 0
         if self.goals is None:
             return
         self.path = torch.cat([self._encode(np.asarray(init_frame)[None]), self.goals])
@@ -72,7 +83,7 @@ class EventPlanningAgent(GoalPlanningAgent):
     def _observe(self, frame):
         """Updates `taken`, `order` and `tower`; returns the boxes that are back on the table."""
         events = self.events
-        gone, self.fill = events.observe(frame)
+        gone, self.fill, hand = events.observe(frame)
         on, off = gone >= events.shown, gone <= 1-events.shown  # nan compares False: a hidden place keeps its state
         flip = np.where(self.taken, off, on)
         self.streak = np.where(flip, self.streak+1, 0)
@@ -88,12 +99,14 @@ class EventPlanningAgent(GoalPlanningAgent):
             if j in self.tower:
                 self.tower.remove(j)
         # The newest taken box is in the hand until the tower shows about as many box-coloured pixels more as
-        # this box added to the reference's tower. The same test, a little looser, takes the last box off again.
+        # this box added to the reference's tower and the hand has left the tower's band. The same pixel test,
+        # a little looser, takes the last box off again.
         held = self._held()
         steps = events.steps
+        self.standing = False
         if held is not None:
-            placed = self.fill >= sum(steps[j] for j in self.tower)+.5*steps[held]
-            self.on, self.off = (self.on+1 if placed else 0), 0
+            self.standing = self.fill >= sum(steps[j] for j in self.tower)+.5*steps[held]  # at the tower, maybe still held
+            self.on, self.off = (self.on+1 if self.standing and hand <= CLEAR else 0), 0
             if self.on >= self.hold:
                 self.tower.append(held)
                 self.on = 0
@@ -120,10 +133,13 @@ class EventPlanningAgent(GoalPlanningAgent):
         held = self._held()
         if held is not None:
             level = min(len(self.tower), len(events.place_times)-1)
-            return (PLACE, held), events.pick_times[level]-.5, float(events.place_times[level])
-        for j, last in enumerate(events.pick_times):
-            if not self.taken[j] and j not in self.skipped:
-                return (FETCH, j), float(events.place_times[j-1]) if j else 0., float(last)
+            return (PLACE, held), events.pick_times[level]-.5, min(events.place_times[level]+1., float(len(self.goals)))
+        # The reference reaches its first box from the start pose and every later one from the tower, where
+        # the hand is after a placement: once something has been placed, leave the first box for last.
+        left = [j for j in range(len(events.pick_times)) if not self.taken[j] and j not in self.skipped]
+        if left:
+            j = min(left, key=lambda j: (j == 0 and bool(self.order), j))
+            return (FETCH, j), float(events.place_times[j-1]) if j else 0., float(events.pick_times[j])
         end = float(len(self.goals))
         return (DONE, 0), end, end
 
@@ -135,7 +151,7 @@ class EventPlanningAgent(GoalPlanningAgent):
         if key != self.step_key:
             self.step_key, self.wait, self.phase = key, 0, first
         phase = min(self.phase+1/INTERVAL, last)
-        if key[0] != DONE and phase >= last and not retry:
+        if key[0] != DONE and phase >= last and not retry and not self.standing:  # a box being let go is not a failure
             self.wait += 1
             retry = self.wait > self.patience  # the step's change did not come
         if retry:  # try the step again, or give the box up
@@ -173,24 +189,38 @@ class EventPlanningAgent(GoalPlanningAgent):
             n = self.candidates
             blocks = self.policy.sample(torch.stack(pctx)[None].expand(n, -1, -1), self.generate, self.n_steps,
                                         self.lag, self.generator)
-            best = 0
-            if n > 1:
-                # Same rollout as GoalPlanningAgent: earlier context frames with the blocks executed after them.
+            if self.prompt > 0:
+                # The same policy, shown the reference frames around the clock instead of the current frame.
+                at = min(max(self.phase, 0.), len(self.path)-1.)
+                shown = sorted({int(np.floor(at)), int(np.ceil(at))})
+                context = torch.stack(pctx)[None].repeat(self.prompt, 1, 1)
+                context[:, -1] = torch.stack([(self.path[shown[i % len(shown)]]-self.z_mean)/self.z_std
+                                              for i in range(self.prompt)])
+                blocks = torch.cat([blocks, self.policy.sample(context, self.generate, self.n_steps, self.lag, self.generator)])
+            best = self.prompted = 0
+            if len(blocks) > 1:
+                # Same rollout as GoalPlanningAgent, from the real frames: earlier context frames with the
+                # blocks executed after them.
                 past = self.executed[len(self.executed)-len(self.frames)+1:] if len(self.frames) > 1 else []
-                acts = torch.cat([torch.stack(past)[None].expand(n, -1, -1), blocks], 1) if past else blocks
+                acts = torch.cat([torch.stack(past)[None].expand(len(blocks), -1, -1), blocks], 1) if past else blocks
                 with self._autocast():
-                    pred = self.encoder.rollout(torch.stack(self.frames)[None].expand(n, -1, -1),
+                    pred = self.encoder.rollout(torch.stack(self.frames)[None].expand(len(blocks), -1, -1),
                                                 self.encoder.action_encoder(acts), self.generate)
                 self.last_distance = (pred[:, -1].float()-goal).square().sum(-1)
-                best = int(self.last_distance.argmin())
-                best_cost, median_cost = float(self.last_distance.min()), float(self.last_distance.median())
+                best = int(self.last_distance[:n].argmin())
+                if self.prompt > 0:
+                    other = n+int(self.last_distance[n:].argmin())
+                    if self.last_distance[other] < (1-self.gain)*self.last_distance[best]:
+                        best, self.prompted = other, 1
+                best_cost, median_cost = float(self.last_distance[best]), float(self.last_distance[:n].median())
             raw = np.clip(blocks[best, :self.execute].cpu().numpy()*self.a_std+self.a_mean, -1, 1)
             self.queue = list(raw.reshape(-1, STRIDE, RAW_ACTION_DIM))
         block = self.queue.pop(0)
         self.executed.append(torch.from_numpy((block.reshape(-1)-self.a_mean)/self.a_std).to(self.device))
         if os.environ.get(TRACE_ENV):
             self.trace.append((self.phase, self.target, self.step_key[0], self.step_key[1], int(self.taken.sum()),
-                               len(self.tower), len(self.lost)+len(self.skipped), self.wait, self.fill, best_cost, median_cost))
+                               len(self.tower), len(self.lost)+len(self.skipped), self.wait, self.fill, best_cost, median_cost,
+                               self.prompted))
             if len(self.trace) % 20 == 0:
                 self._write_trace(keep=True)
         return block

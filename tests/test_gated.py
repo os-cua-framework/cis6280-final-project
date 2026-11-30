@@ -73,12 +73,14 @@ class Events(unittest.TestCase):
         hidden = events.observe(scene(hand=(SPOTS[1][0]-2, SPOTS[1][1]-4)))[0]  # the hand covers the second box
         self.assertTrue(np.isnan(hidden[1]) and hidden[0] == 0)
         darker = (scene((0, 1, 1, 1), 1).astype(np.float32)*.6).astype(np.uint8)  # a shadow over everything
-        gone, fill = events.observe(darker)
+        gone, fill, _ = events.observe(darker)
         np.testing.assert_array_equal(gone, [1, 0, 0, 0])
         self.assertGreater(fill, 100)
         shifted = scene((0, 1, 1, 1))
         shifted[100:112, 205:217] = COLORS[2]                                      # another box, 5 px beside the reference's
         self.assertEqual(events.observe(shifted)[1], 144)
+        self.assertEqual(events.observe(scene((0, 1, 1, 1), 1, hand=(10, 120)))[2], 0)          # hand away from the tower
+        self.assertGreater(events.observe(scene((0, 1, 1, 1), 1, hand=(80, 196)))[2], 100)     # hand on the tower
 
     def test_unreadable_reference(self):
         from assignment.training.planning.progress import SceneEvents
@@ -146,14 +148,19 @@ class Gated(unittest.TestCase):
         self.assertEqual(trail[4][0], .5+1/16)                # at the reference's first carry, wherever the clock was
         self.assertAlmostEqual(agent.target, agent.phase+1)
         trail = self.run_schedule(agent, [scene((1, 0, 1, 1), 1, (10, 120))]*3, reset=False)
-        self.assertEqual([k for _, k in trail], [(PLACE, 1), (FETCH, 0), (FETCH, 0)])  # on the tower: fetch the first box now
-        self.assertEqual((agent.tower, trail[1][0]), ([1], 1/16))
-        trail = self.run_schedule(agent, [scene((0, 0, 1, 1), 1, (60, 120))]*2+[scene((0, 0, 1, 1), 2, (10, 120))]*2, reset=False)
-        self.assertEqual([k for _, k in trail], [(FETCH, 0), (PLACE, 0), (PLACE, 0), (FETCH, 2)])
-        self.assertEqual(trail[1][0], 5-.5+1/16)              # the second placement of the reference: a tower of one
-        self.assertEqual(trail[3][0], 7+1/16)                 # third box: from the frame the reference placed its second
-        trail = self.run_schedule(agent, [scene((0, 0, 1, 1), 1, (10, 120))]*3, reset=False)  # the top box fell off
-        self.assertEqual((trail[-1][1], agent.tower), ((PLACE, 0), [1]))
+        self.assertEqual([k for _, k in trail], [(PLACE, 1), (FETCH, 2), (FETCH, 2)])  # on the tower: next, a box the
+        self.assertEqual((agent.tower, trail[1][0]), ([1], 7+1/16))                    # reference fetches from the tower
+        held = self.run_schedule(agent, [scene((1, 0, 0, 1), 1, (60, 120))]*2+[scene((1, 0, 0, 1), 2, (80, 196))]*4, reset=False)
+        self.assertEqual([k for _, k in held], [(FETCH, 2)]+[(PLACE, 2)]*5)            # at the tower but the hand is still on it
+        self.assertEqual(agent.wait, 0)
+        self.run_schedule(agent, [scene((1, 0, 0, 1), 2, (10, 120))]*2, reset=False)
+        self.assertEqual((agent.tower, agent.step_key), ([1, 2], (FETCH, 3)))
+        trail = self.run_schedule(agent, [scene((0, 0, 0, 1), 2, (60, 120))]*2+[scene((0, 0, 0, 1), 3, (10, 120))]*2, reset=False)
+        self.assertEqual([k for _, k in trail], [(FETCH, 3), (PLACE, 0), (PLACE, 0), (FETCH, 3)])
+        self.assertEqual(trail[1][0], 9-.5+1/16)              # the third placement of the reference: a tower of two
+        self.assertEqual(trail[3][0], 11+1/16)                # last box: from the frame the reference placed its third
+        trail = self.run_schedule(agent, [scene((0, 0, 0, 1), 2, (10, 120))]*3, reset=False)  # the top box fell off
+        self.assertEqual((trail[-1][1], agent.tower), ((PLACE, 0), [1, 2]))
         trail = self.run_schedule(agent, [scene((0, 0, 0, 0), 4)]*12, reset=False)  # everything stands
         self.assertEqual((trail[-1], sorted(agent.tower)), ((16., (DONE, 0)), [0, 1, 2, 3]))
 
@@ -165,6 +172,19 @@ class Gated(unittest.TestCase):
         self.assertEqual([k[0] for _, k in trail[16:]], [FETCH]+[PLACE]*5+[FETCH]*2)   # taken, then back after `release` frames
         self.assertEqual(trail[22][0], .25)                   # before the grasp again, without waiting
         self.assertEqual(agent.tries, {(FETCH, 0): 1})
+
+    def test_prompted_candidates(self):
+        from assignment.training.planning.gated import EventPlanningAgent
+        init, goals = reference()
+        first = {}
+        for name, config in (('plain', dict()), ('never', dict(prompt=4, gain=1.)), ('always', dict(prompt=4, gain=-1e9))):
+            agent = self.agent(**config)
+            agent.reset(goals, init, 3)
+            first[name] = agent.step(scene(hand=(8, 80)))
+            self.assertEqual((len(agent.last_distance), agent.prompted), (8 if config else 4, int(name == 'always')))
+        np.testing.assert_array_equal(first['plain'], first['never'])   # prompted samples are drawn after the ordinary ones
+        self.assertFalse(np.array_equal(first['plain'], first['always']))
+        self.assertIsInstance(agent, EventPlanningAgent)
 
     def test_trace(self):
         from assignment.training.planning.gated import TRACE_ENV, TRACE_FIELDS

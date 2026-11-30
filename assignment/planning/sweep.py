@@ -37,6 +37,7 @@ FULL = {'candidates': 32, 'generate': 16, 'execute': 1, 'track': 'phase', 'clock
 VARIANTS = {
     'baseline': ('goal', {'candidates': 16, 'generate': 16, 'execute': 1, 'tau': 0.25}),
     'gated': ('event', {'candidates': 16, 'generate': 16, 'execute': 1, 'tau': 0.25}),  # baseline + event-gated schedule
+    'prompted': ('event', {'candidates': 16, 'generate': 16, 'execute': 1, 'tau': 0.25, 'prompt': 8}),  # + reference-prompted candidates
     'full': ('phase', FULL),
     # ablations: one change each
     'no-clock': ('phase', {**FULL, 'clock': 0.0}),           # the schedule can freeze when the agent falls behind

@@ -145,6 +145,7 @@ class SceneEvents:
         gone   per box, the share of its visible table pixels that look empty (nan when the hand hides it)
         fill   number of box-coloured pixels in the tower band, beyond those of the first frame;
                in the reference, box j adds steps[j] of them when it joins the tower
+        hand   number of tower-band pixels covered by the hand
         """
         frame = np.asarray(frame)
         hand = hand_mask(frame)
@@ -154,4 +155,4 @@ class SceneEvents:
         visible = np.bincount(self.box[seen], minlength=n)
         empty = np.bincount(self.box[seen & like_last], minlength=n)
         gone = np.where(visible >= self.hidden*self.box_size, empty/np.maximum(visible, 1), np.nan)
-        return gone, self._fill(frame, hand)-self.empty
+        return gone, self._fill(frame, hand)-self.empty, int((self.tower & hand).sum())
