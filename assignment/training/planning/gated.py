@@ -13,8 +13,8 @@ always in one of two steps, and it aims at the part of the reference that shows 
   fetch a box   the reference frames in which the hand goes to the first box (in the reference's order)
                 that is still on the table and takes it; left when any box leaves the table
   place it      the reference frames in which the hand brings a box to a tower of the present height,
-                lets go and leaves; left when the tower has grown by the box that was taken and the
-                hand is out of the way
+                and lets go; left when the tower has grown by the box that was taken and the hand
+                no longer touches it
 
 Within a step a clock runs through those frames at the reference's pace and stops at the last one. If
 it has stood there for `patience` blocks, or a box that seemed taken is back on the table, it goes `back`
@@ -46,15 +46,16 @@ from assignment.training.planning.progress import SceneEvents
 INTERVAL = 16  # action blocks between two subgoal frames (80 control steps)
 FETCH, PLACE, DONE = 0, 1, 2
 TRACE_ENV = 'PLANNER_TRACE_DIR'
-TRACE_FIELDS = ('phase', 'target', 'step', 'box', 'taken', 'tower', 'given_up', 'wait', 'fill', 'best_cost', 'median_cost', 'prompted')
-CLEAR = 20  # hand pixels in the tower band below which the hand counts as out of the way
+TRACE_FIELDS = ('phase', 'target', 'step', 'box', 'taken', 'tower', 'given_up', 'wait', 'fill', 'best_cost', 'median_cost', 'prompted',
+                'touch')
+CLEAR = 2   # hand pixels next to the tower's boxes at or below which the hand counts as off the tower
 
 
 class EventPlanningAgent(GoalPlanningAgent):
     def __init__(self, policy_path, device='cuda', candidates=16, tau=.25, gate=1, lookahead=1., patience=16, back=1.5,
-                 attempts=2, hold=2, release=4, prompt=0, gain=.25, handover=1., **kwargs):
+                 attempts=2, hold=2, release=4, settle=24, prompt=0, gain=.25, handover=1., **kwargs):
         self.gate, self.lookahead, self.patience, self.back = bool(gate), float(lookahead), int(patience), float(back)
-        self.attempts, self.hold, self.release = int(attempts), int(hold), int(release)
+        self.attempts, self.hold, self.release, self.settle = int(attempts), int(hold), int(release), int(settle)
         self.prompt, self.gain, self.handover = int(prompt), float(gain), float(handover)
         self.events, self.trace, self.episode = None, [], None
         super().__init__(policy_path, device, candidates, tau, **kwargs)
@@ -78,6 +79,7 @@ class EventPlanningAgent(GoalPlanningAgent):
             self.lost = set()          # taken boxes given up before they reached the tower
             self.skipped = set()       # boxes on the table given up
             self.on = self.off = 0     # consecutive frames that show the box in the hand on the tower / the last one off it
+            self.stood = self.touch = 0  # consecutive frames with the box at the tower; hand pixels next to the tower
             self.tries = {}
 
     # ------------------------------------------------------------------ what the camera shows
@@ -85,7 +87,7 @@ class EventPlanningAgent(GoalPlanningAgent):
     def _observe(self, frame):
         """Updates `taken`, `order` and `tower`; returns the boxes that are back on the table."""
         events = self.events
-        gone, self.fill, hand = events.observe(frame)
+        gone, self.fill, self.touch = events.observe(frame)
         on, off = gone >= events.shown, gone <= 1-events.shown  # nan compares False: a hidden place keeps its state
         flip = np.where(self.taken, off, on)
         self.streak = np.where(flip, self.streak+1, 0)
@@ -101,17 +103,18 @@ class EventPlanningAgent(GoalPlanningAgent):
             if j in self.tower:
                 self.tower.remove(j)
         # The newest taken box is in the hand until the tower shows about as many box-coloured pixels more as
-        # this box added to the reference's tower and the hand has left the tower's band. The same pixel test,
-        # a little looser, takes the last box off again.
+        # this box added to the reference's tower and the hand no longer touches the tower (or the box has
+        # been there for `settle` decisions). The same pixel test, a little looser, takes the last box off again.
         held = self._held()
         steps = events.steps
         self.standing = False
         if held is not None:
             self.standing = self.fill >= sum(steps[j] for j in self.tower)+.5*steps[held]  # at the tower, maybe still held
-            self.on, self.off = (self.on+1 if self.standing and hand <= CLEAR else 0), 0
-            if self.on >= self.hold:
+            self.on, self.off = (self.on+1 if self.standing and self.touch <= CLEAR else 0), 0
+            self.stood = self.stood+1 if self.standing else 0
+            if self.on >= self.hold or self.stood >= self.settle:  # let go, or at the tower for long enough
                 self.tower.append(held)
-                self.on = 0
+                self.on = self.stood = 0
         else:
             fell = bool(self.tower) and self.fill < sum(steps[j] for j in self.tower[:-1])+.25*steps[self.tower[-1]]
             self.on, self.off = 0, (self.off+1 if fell else 0)
@@ -223,7 +226,7 @@ class EventPlanningAgent(GoalPlanningAgent):
         if os.environ.get(TRACE_ENV):
             self.trace.append((self.phase, self.target, self.step_key[0], self.step_key[1], int(self.taken.sum()),
                                len(self.tower), len(self.lost)+len(self.skipped), self.wait, self.fill, best_cost, median_cost,
-                               self.prompted))
+                               self.prompted, self.touch))
             if len(self.trace) % 20 == 0:
                 self._write_trace(keep=True)
         return block

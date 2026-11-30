@@ -80,7 +80,8 @@ class Events(unittest.TestCase):
         shifted[100:112, 205:217] = COLORS[2]                                      # another box, 5 px beside the reference's
         self.assertEqual(events.observe(shifted)[1], 144)
         self.assertEqual(events.observe(scene((0, 1, 1, 1), 1, hand=(10, 120)))[2], 0)          # hand away from the tower
-        self.assertGreater(events.observe(scene((0, 1, 1, 1), 1, hand=(80, 196)))[2], 100)     # hand on the tower
+        self.assertGreater(events.observe(scene((0, 1, 1, 1), 1, hand=(86, 196)))[2], 20)      # hand on the tower
+        self.assertEqual(events.observe(scene((0, 1, 1, 1), 1, hand=(70, 196)))[2], 0)         # hand lifted off it
 
     def test_unreadable_reference(self):
         from assignment.training.planning.progress import SceneEvents

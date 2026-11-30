@@ -30,18 +30,22 @@ def color_gap(a, b):
     return 255*np.abs(chroma(a)-chroma(b)).sum(-1)+.15*np.abs(a.mean(-1)-b.mean(-1))
 
 
-def hand_mask(x, grow=2):
-    """Pixels of the white hand (bright and unsaturated), grown by `grow` pixels to cover its shaded rim."""
+def grow(mask, pixels):
+    """The mask widened by `pixels` in the four directions."""
+    for _ in range(pixels):
+        wider = mask.copy()
+        wider[..., 1:, :] |= mask[..., :-1, :]
+        wider[..., :-1, :] |= mask[..., 1:, :]
+        wider[..., :, 1:] |= mask[..., :, :-1]
+        wider[..., :, :-1] |= mask[..., :, 1:]
+        mask = wider
+    return mask
+
+
+def hand_mask(x, rim=2):
+    """Pixels of the white hand (bright and unsaturated), widened by `rim` pixels to cover its shaded rim."""
     x = np.asarray(x, np.int16)
-    hand = (x.max(-1)-x.min(-1) < 45) & (x.min(-1) > 145)
-    for _ in range(grow):
-        grown = hand.copy()
-        grown[..., 1:, :] |= hand[..., :-1, :]
-        grown[..., :-1, :] |= hand[..., 1:, :]
-        grown[..., :, 1:] |= hand[..., :, :-1]
-        grown[..., :, :-1] |= hand[..., :, 1:]
-        hand = grown
-    return hand
+    return grow((x.max(-1)-x.min(-1) < 45) & (x.min(-1) > 145), rim)
 
 
 class SceneEvents:
@@ -135,9 +139,13 @@ class SceneEvents:
         self.steps = np.diff([0.]+levels)
         self.ok = self.ok and bool((self.steps >= min_pixels).all())
 
-    def _fill(self, frame, hand):
+    def _boxes(self, frame):
+        """Box-coloured pixels in the tower band."""
         r, g = chroma_bin(frame)
-        return int((self.tower & ~hand & self.palette[r, g] & (frame.sum(-1) > 90)).sum())
+        return self.tower & self.palette[r, g] & (frame.sum(-1) > 90)
+
+    def _fill(self, frame, hand):
+        return int((self._boxes(frame) & ~hand).sum())
 
     def observe(self, frame):
         """What a camera frame shows.
@@ -145,7 +153,8 @@ class SceneEvents:
         gone   per box, the share of its visible table pixels that look empty (nan when the hand hides it)
         fill   number of box-coloured pixels in the tower band, beyond those of the first frame;
                in the reference, box j adds steps[j] of them when it joins the tower
-        hand   number of tower-band pixels covered by the hand
+        touch  number of hand pixels within 3 pixels of a box in the tower band: 0 once the hand has let go
+               of the tower and moved off it
         """
         frame = np.asarray(frame)
         hand = hand_mask(frame)
@@ -155,4 +164,6 @@ class SceneEvents:
         visible = np.bincount(self.box[seen], minlength=n)
         empty = np.bincount(self.box[seen & like_last], minlength=n)
         gone = np.where(visible >= self.hidden*self.box_size, empty/np.maximum(visible, 1), np.nan)
-        return gone, self._fill(frame, hand)-self.empty, int((self.tower & hand).sum())
+        boxes = self._boxes(frame)
+        touch = int((grow(boxes, 3) & hand_mask(frame, 0)).sum())
+        return gone, int((boxes & ~hand).sum())-self.empty, touch
