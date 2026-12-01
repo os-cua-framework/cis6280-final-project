@@ -13,6 +13,11 @@ held-out scenes, not on the validation scenes: full marks for 0.30 boxes above t
 on those scenes. The code is frozen on 2026-12-14, the course posts the held-out command and subgoal
 frames on 2026-12-15, and the held-out reports are due on 2026-12-17.
 
+**Rehearsal on unseen scenes.** On 100 scenes we never used (the `test` split from seed 200000, subgoal
+frames made with the course's `goals.py`), x sampler seeds 0, 2, 3: **2.227** for our planner against
+**1.367** for the course's planner run on the same machine, a difference of +0.86 (95% interval +0.71 to
++1.00), where +0.30 gives full marks. Details in [`results/README.md`](results/README.md#rehearsal-of-the-held-out-evaluation-rehearsal-test100).
+
 The report is not written yet (due 2026-12-14).
 
 ## What the planner does

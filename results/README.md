@@ -27,6 +27,44 @@ The command is in `track-935edd5e/commands.txt`. SHA-256 of the three reports:
 538e57be49cfd3dc6123d76e2262f88b08c86545def5f70e520be4c906538658  ...seed100000-n300-h1795.sample3.json
 ```
 
+## Rehearsal of the held-out evaluation: `rehearsal-test100/`
+
+The course computes Performance on 100 held-out scenes that it posts after the code freeze, as our score
+minus the course planner's score on the same scenes. To check that the planner holds up on scenes we never
+used, both planners were run on 100 other scenes: the first 100 scenes of the `test` split from seed 200000
+on (200008 to 201180), sampler seeds 0, 2, 3. Their subgoal frames were made with the course's `goals.py`
+(`assignment/planning/make_goals.py`; `goals.json` and `goals-preview.png` here, `goals.npz` 34,379,244 bytes,
+SHA-256 `bad169302747686b3747e9b5ef1f6054a7ba97cc89edb38fba184ab00a200fec`). Nothing was tuned on these
+scenes. Code `2b330f9` (agent code identical to `e4cf081`, hence the same folder hash), same Windows machine,
+8 workers, the two runs back to back with nothing else running.
+
+| | mean boxes (seed 0 / 2 / 3) | 0 / 1 / 2 / 3 / 4 boxes | ground falls | `agent_s` |
+|---|---|---|---|---|
+| `track` (reported config) | **2.227** (2.260 / 2.220 / 2.200) | 8 / 50 / 137 / 76 / 29 | 12.0% | 12.5 s |
+| course planner | **1.367** (1.330 / 1.310 / 1.460) | 39 / 139 / 98 / 21 / 3 | 4.3% | 184.5 s |
+
+Difference +0.860 boxes (paired bootstrap over the 300 episodes: +0.71 to +1.00; over the 100 scenes:
++0.68 to +1.04); `track` scores higher in 79 scenes, the same in 10, lower in 11. `agent_s` ratio 0.068.
+On the validation scenes the difference to the course's published baseline is +0.90, so it did not shrink.
+By the course's formula this would be 20/20 (full from +0.30).
+
+`agent_s` is higher than in the validation run (12.5 s vs 9.8 s) because each sampler seed has 100 episodes
+instead of 300: at the start of every seed the 8 workers decode at the same time on the one GPU, and those
+episodes take 14 to 16 s. The validation run's first 100 episodes per seed average 11.6 s. Total time per
+episode is the same (20.0 s vs 20.7 s); the rest is time moving between rendering and the agent, which share
+the GPU. Expect about 12 s on the held-out run, which also has 100 scenes per seed.
+
+`report.txt` is the output of `sweep.py report`; the commands are in each folder's `commands.txt`. SHA-256:
+
+```
+0f5a3d53e817342858c20fa41de31b71f9b7694a0369009dff2ec035ccfef697  track-935edd5e/...n100-h1795.json
+05f120495ad6deefe9bdcc20bbf0f0b2b2df6c41379cfe9cd0c1bffa63804e1a  track-935edd5e/...n100-h1795.sample2.json
+a4bba71a3e49625ed78268d9037ada771c6ae16dac6655f66241927099d2fc91  track-935edd5e/...n100-h1795.sample3.json
+1da5bf500d3463238da176498b2c4f1ba49c1a8450f0397953ab7470303ff3d6  goal-9ed5bc44/...n100-h1795.json
+adf6fa6de7b3a8d1a9a9dd1f91673e6acfbacc8f43d7d3270c2b677f37956fac  goal-9ed5bc44/...n100-h1795.sample2.json
+c0c74e0cb36f1147844704c5b1055911a1e9d184d688d85d0b3aad42adca3cdc  goal-9ed5bc44/...n100-h1795.sample3.json
+```
+
 ## Earlier run, superseded: `track-2d614c85`
 
 Commit `c9a606b`, config `{"candidates":16,"generate":16,"execute":1,"tau":0.25,"decode":16}` (16 decoding
