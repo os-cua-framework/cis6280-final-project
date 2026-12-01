@@ -108,6 +108,22 @@ go through the NVIDIA driver, and the check is the way to tell.
 
 The last line is the official run (900 episodes, about 40 minutes for `track`).
 
+## Scenes outside the validation set
+
+The course grades on held-out scenes that it posts after the code freeze. To rehearse that, make subgoal
+frames for scenes we never used (here the first 100 scenes of the `test` split from seed 200000 on) and
+run both planners on them with sampler seeds 0, 2, 3. `make_goals.py` is the course's `goals.py` with the
+rendering backend chosen by platform. These scenes are for checking only; nothing is tuned on them.
+
+```powershell
+python assignment\planning\make_goals.py --out dataset/goals/scripted-test100-every80 --split test --start-seed 200000 --scenes 100
+python assignment\planning\sweep.py run track --scenes 100 --seeds 0 2 3 --workers 8 --split test --start-seed 200000 --goals dataset/goals/scripted-test100-every80/goals.npz --out outputs/rehearsal
+python assignment\planning\sweep.py run baseline --scenes 100 --seeds 0 2 3 --workers 8 --split test --start-seed 200000 --goals dataset/goals/scripted-test100-every80/goals.npz --out outputs/rehearsal
+python assignment\planning\sweep.py report track baseline --scenes 100 --seeds 0 2 3 --split test --start-seed 200000 --goals dataset/goals/scripted-test100-every80/goals.npz --out outputs/rehearsal
+```
+
+`track` takes about 15 minutes, the course planner about 2 hours.
+
 ## Where the results go
 
 Reports land in `outputs\sweep\<kind>-<code hash>\` (ignored by git), next to a `commands.txt` with the

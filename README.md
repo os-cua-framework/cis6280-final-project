@@ -5,8 +5,13 @@ follows below, unchanged.
 
 **Result.** Official evaluation, 300 validation scenes x sampler seeds 0, 2, 3 (900 episodes):
 **2.311 mean boxes**, against 1.41 for the course's planner and 1.27 for a single policy sample.
-The Performance score is full from 1.71. Our planner needs 9.8 s per episode, 0.055 times the course
-planner's 178.5 s on the same GPU (the limit is 3 times). The reports are in [`results/`](results/README.md).
+Our planner needs 9.8 s per episode, 0.055 times the course planner's 178.5 s on the same GPU (the limit
+is 3 times). The reports are in [`results/`](results/README.md).
+
+**Grading.** Since the course's announcement of 2026-11-30 the Performance score is computed on 100
+held-out scenes, not on the validation scenes: full marks for 0.30 boxes above the course planner's score
+on those scenes. The code is frozen on 2026-12-14, the course posts the held-out command and subgoal
+frames on 2026-12-15, and the held-out reports are due on 2026-12-17.
 
 The report is not written yet (due 2026-12-14).
 
@@ -98,6 +103,7 @@ Colab; its reports were not kept.
 | `assignment/training/planning/gated.py`, `planner.py` | the earlier planners, kept as negative results |
 | `assignment/training/planning/evaluate.py` | the official evaluator with our changes (listed in `results/README.md`) |
 | `assignment/planning/sweep.py` | runs named variants through `evaluate.py` and compares them with the published baseline |
+| `assignment/planning/make_goals.py` | subgoal frames for scenes outside the validation set (the course's `goals.py`), to rehearse the held-out evaluation |
 | `assignment/planning/check_render.py` | tells whether a machine renders like the course's |
 | `assignment/planning/fetch_data.py` | downloads the frozen models, the subgoal frames and the published baseline reports |
 | `assignment/planning/REPRODUCE.md` | setup on a Windows PC with an NVIDIA GPU |
@@ -118,6 +124,14 @@ python -W ignore -m unittest tests.test_tracking tests.test_gated tests.test_pla
 python assignment/planning/sweep.py run track --scenes 48 --workers 8      # about 3 minutes
 python assignment/planning/sweep.py report track baseline --scenes 48
 python assignment/planning/sweep.py run track --scenes 300 --seeds 0 2 3 --out results   # the official run
+```
+
+To rehearse the held-out evaluation on scenes outside the validation set, make their subgoal frames with
+the course's `goals.py` and run both planners on them (about 2.5 hours, nearly all for the course planner):
+
+```bash
+python assignment/planning/make_goals.py --out dataset/goals/scripted-test100-every80 --split test --start-seed 200000 --scenes 100
+python assignment/planning/sweep.py run track baseline --scenes 100 --seeds 0 2 3 --workers 8 --split test --start-seed 200000 --goals dataset/goals/scripted-test100-every80/goals.npz --out outputs/rehearsal
 ```
 
 ## Points for the report
