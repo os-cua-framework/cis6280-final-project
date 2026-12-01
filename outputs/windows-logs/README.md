@@ -44,3 +44,11 @@ The .log files are stdout+stderr of sweep.py with PYTHONIOENCODING=utf-8; the la
 | report_official2_track_a0_d64_300x3_e4cf081.txt | OFFICIAL (final): sweep.py report track:{attempts:0,decode:64} --scenes 300 --seeds 0 2 3 --out results | e4cf081 |
 | decode1024_a0_150_w8.log | sweep.py run track:{attempts:0,decode:1024} --scenes 150 --workers 8 (folder track-935edd5e) | e4cf081 |
 | report_decode_curve150_e4cf081.txt | sweep.py report track:{attempts:0,decode:16/64/256/1024} baseline --scenes 150 (first 7 lines) | e4cf081 |
+
+Held-out rehearsal at 2b330f9 (100 test-split scenes from seed 200000, made by make_goals.py; files outside this folder):
+
+| file | command | commit |
+|---|---|---|
+| ../../dataset/goals/scripted-test100-every80/goals.json, preview.png | make_goals.py --out dataset/goals/scripted-test100-every80 --split test --start-seed 200000 --scenes 100 (goals.npz not pushed: 34379244 bytes, sha256 bad169302747686b3747e9b5ef1f6054a7ba97cc89edb38fba184ab00a200fec) | 2b330f9 |
+| ../rehearsal_snapshots.log | nvidia-smi, CPU load and free memory right before each run | 2b330f9 |
+| ../rehearsal_track.log | sweep.py run track --scenes 100 --seeds 0 2 3 --workers 8 --split test --start-seed 200000 --goals dataset/goals/scripted-test100-every80/goals.npz --out outputs/rehearsal (folder ../rehearsal/track-935edd5e); 11:41-11:55 on Dec 1 | 2b330f9 |

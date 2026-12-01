@@ -1,0 +1,25 @@
+=== python assignment\planning\sweep.py run track --scenes 100 --seeds 0 2 3 --workers 8 --split test --start-seed 200000 --goals dataset/goals/scripted-test100-every80/goals.npz --out outputs/rehearsal   (HEAD 2b330f9, started 2026/12/01 �ܶ� 11:41:43.09)
+=== track: python -m assignment.training.planning.evaluate checkpoints/policy/df-smwm-c1-sigma04/policy.pt --world-model checkpoints/jepa/smwm-c3/model.pt --kind track --goals dataset/goals/scripted-test100-every80/goals.npz --split test --start-seed 200000 --scenes 100 --target-count 4 --horizon 1795 --sample-seeds 0 2 3 --configs '{"candidates":16,"generate":16,"execute":1,"tau":0.25,"decode":64,"attempts":0}' --gpus 0 --workers 8 --videos 0 --out-dir 'C:\cis6280\outputs\rehearsal\track-935edd5e' --resume
+{"progress": "17/100", "resumed": 0, "mean_max_placed": 2.176, "agent_s": 16.694, "seconds": 24.171, "minutes": 1.2, "eta_minutes": 6.0}
+{"progress": "46/100", "resumed": 0, "mean_max_placed": 2.283, "agent_s": 13.304, "seconds": 21.007, "minutes": 2.3, "eta_minutes": 2.7}
+{"progress": "72/100", "resumed": 0, "mean_max_placed": 2.153, "agent_s": 12.454, "seconds": 20.125, "minutes": 3.3, "eta_minutes": 1.3}
+{"progress": "100/100", "resumed": 0, "mean_max_placed": 2.26, "agent_s": 11.897, "seconds": 19.585, "minutes": 4.3, "eta_minutes": 0.0}
+{"policy": "checkpoints\\policy\\df-smwm-c1-sigma04\\policy.pt", "config": {"candidates": 16, "generate": 16, "execute": 1, "tau": 0.25, "decode": 64, "attempts": 0}, "sample_seed": 0, "episodes": 100, "success": 0.08, "reached": {"placed>=1": 0.97, "placed>=2": 0.8, "placed>=3": 0.37, "placed>=4": 0.12}, "max_placed_hist": {"0": 3, "1": 17, "2": 43, "3": 25, "4": 12}, "grasped": 1.0, "lifted": 1.0, "mean_steps_success": 1618.5, "ground_fall_episodes": 0.12, "mean_max_placed": 2.26, "wall_s": 257.6}
+{"progress": "17/100", "resumed": 0, "mean_max_placed": 2.176, "agent_s": 16.535, "seconds": 23.571, "minutes": 1.1, "eta_minutes": 5.3}
+{"progress": "43/100", "resumed": 0, "mean_max_placed": 2.302, "agent_s": 14.681, "seconds": 21.812, "minutes": 2.1, "eta_minutes": 2.8}
+{"progress": "70/100", "resumed": 0, "mean_max_placed": 2.286, "agent_s": 13.55, "seconds": 20.91, "minutes": 3.1, "eta_minutes": 1.3}
+{"progress": "92/100", "resumed": 0, "mean_max_placed": 2.196, "agent_s": 12.991, "seconds": 20.387, "minutes": 4.1, "eta_minutes": 0.4}
+{"progress": "100/100", "resumed": 0, "mean_max_placed": 2.22, "agent_s": 12.71, "seconds": 20.061, "minutes": 4.3, "eta_minutes": 0.0}
+{"policy": "checkpoints\\policy\\df-smwm-c1-sigma04\\policy.pt", "config": {"candidates": 16, "generate": 16, "execute": 1, "tau": 0.25, "decode": 64, "attempts": 0}, "sample_seed": 2, "episodes": 100, "success": 0.05, "reached": {"placed>=1": 0.98, "placed>=2": 0.82, "placed>=3": 0.32, "placed>=4": 0.1}, "max_placed_hist": {"0": 2, "1": 16, "2": 50, "3": 22, "4": 10}, "grasped": 1.0, "lifted": 1.0, "mean_steps_success": 1591.2, "ground_fall_episodes": 0.1, "mean_max_placed": 2.22, "wall_s": 256.9}
+{"progress": "17/100", "resumed": 0, "mean_max_placed": 2.235, "agent_s": 17.106, "seconds": 24.176, "minutes": 1.1, "eta_minutes": 5.6}
+{"progress": "44/100", "resumed": 0, "mean_max_placed": 2.409, "agent_s": 14.573, "seconds": 21.866, "minutes": 2.3, "eta_minutes": 2.9}
+{"progress": "71/100", "resumed": 0, "mean_max_placed": 2.268, "agent_s": 13.713, "seconds": 21.037, "minutes": 3.4, "eta_minutes": 1.4}
+{"progress": "100/100", "resumed": 0, "mean_max_placed": 2.2, "agent_s": 12.911, "seconds": 20.3, "minutes": 4.4, "eta_minutes": 0.0}
+{"policy": "checkpoints\\policy\\df-smwm-c1-sigma04\\policy.pt", "config": {"candidates": 16, "generate": 16, "execute": 1, "tau": 0.25, "decode": 64, "attempts": 0}, "sample_seed": 3, "episodes": 100, "success": 0.03, "reached": {"placed>=1": 0.97, "placed>=2": 0.8, "placed>=3": 0.36, "placed>=4": 0.07}, "max_placed_hist": {"0": 3, "1": 17, "2": 44, "3": 29, "4": 7}, "grasped": 1.0, "lifted": 1.0, "mean_steps_success": 1639.6666666666667, "ground_fall_episodes": 0.14, "mean_max_placed": 2.2, "wall_s": 261.3}
+| variant | episodes | ≥1 | ≥2 | ≥3 | 4 | mean boxes | published baseline, same episodes | difference (95% CI) | P(≥2\|≥1) | P(≥3\|≥2) | agent_s | × baseline | vs track (95% CI) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| track | 300/300 | 97.3% | 80.7% | 35.0% | 9.7% | **2.227** |  |  | 82.9% | 43.4% | 12.5 |  |  |
+
+x baseline = agent_s ratio to the baseline run here on the same episodes; it only means something when both ran
+with the same number of workers. Confidence intervals are paired bootstraps over shared episodes.
+exit=0 finished 2026/12/01 �ܶ� 11:54:40.71

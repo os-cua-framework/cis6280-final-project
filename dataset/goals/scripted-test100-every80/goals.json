@@ -1,0 +1,24 @@
+{
+ "source": "scripted nominal + recovery",
+ "split": "test",
+ "seeds": [
+  200008,
+  201180
+ ],
+ "scenes": 100,
+ "stages": 4,
+ "horizon": 1795,
+ "goal": "first step with k placed cubes",
+ "reached": {
+  "stage1": 1.0,
+  "stage2": 1.0,
+  "stage3": 1.0,
+  "stage4": 0.99
+ },
+ "every": 80,
+ "subgoals_per_scene": {
+  "mean": 19.06,
+  "min": 18,
+  "max": 22
+ }
+}

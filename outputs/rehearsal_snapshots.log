@@ -1,0 +1,86 @@
+===== before track at 2026/12/01 周二 11:41:41.66 =====
+CPU load 3%, free memory 22.4 GB of 31.6 GB, vmmem processes 0
+Tue Dec  1 11:41:43 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 610.88                 KMD Version: 610.88        CUDA UMD Version: 13.3     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                  Driver-Model | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA GeForce RTX 5070      WDDM  |   00000000:01:00.0  On |                  N/A |
+|  0%   36C    P5             10W /  250W |     325MiB /  12227MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|    0   N/A  N/A            1300    C+G   ...ed_copilot\copilotapphost.exe      N/A      |
+|    0   N/A  N/A            5764    C+G   ..._pzs8sxrjxfjjc\app\claude.exe      N/A      |
+|    0   N/A  N/A            6872    C+G   ...indows\System32\ShellHost.exe      N/A      |
+|    0   N/A  N/A            7220    C+G   ..._cw5n1h2txyewy\SearchHost.exe      N/A      |
+|    0   N/A  N/A            7276    C+G   ...2txyewy\CrossDeviceResume.exe      N/A      |
+|    0   N/A  N/A            7524    C+G   ...m Files (x86)\Steam\steam.exe      N/A      |
+|    0   N/A  N/A            7780    C+G   C:\Windows\explorer.exe               N/A      |
+|    0   N/A  N/A            7968    C+G   ...em32\ApplicationFrameHost.exe      N/A      |
+|    0   N/A  N/A            8256    C+G   ...y\StartMenuExperienceHost.exe      N/A      |
+|    0   N/A  N/A            9200    C+G   ...ntrolPanel\SystemSettings.exe      N/A      |
+|    0   N/A  N/A            9892    C+G   ...iles\Riot Vanguard\vgtray.exe      N/A      |
+|    0   N/A  N/A           10608    C+G   ...5n1h2txyewy\TextInputHost.exe      N/A      |
+|    0   N/A  N/A           10936    C+G   ....0.4370.45\msedgewebview2.exe      N/A      |
+|    0   N/A  N/A           12468    C+G   ...t\Edge\Application\msedge.exe      N/A      |
+|    0   N/A  N/A           13548    C+G   ...8bbwe\PhoneExperienceHost.exe      N/A      |
+|    0   N/A  N/A           15508    C+G   ...\cef.win64\steamwebhelper.exe      N/A      |
+|    0   N/A  N/A           16368    C+G   ...t\Edge\Application\msedge.exe      N/A      |
+|    0   N/A  N/A           18632    C+G   ...s\Launcher.cn\Launcher.cn.exe      N/A      |
+|    0   N/A  N/A           19336    C+G   ..._pzs8sxrjxfjjc\app\claude.exe      N/A      |
+|    0   N/A  N/A           22680    C+G   ...xyewy\ShellExperienceHost.exe      N/A      |
+|    0   N/A  N/A           23004    C+G   ...kyb3d8bbwe\EdgeGameAssist.exe      N/A      |
+|    0   N/A  N/A           31008    C+G   ...ot\Application\copilotapp.exe      N/A      |
++-----------------------------------------------------------------------------------------+
+===== before baseline at 2026/12/01 周二 11:54:40.72 =====
+CPU load 52%, free memory 23.0 GB of 31.6 GB, vmmem processes 0
+Tue Dec  1 11:54:42 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 610.88                 KMD Version: 610.88        CUDA UMD Version: 13.3     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                  Driver-Model | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA GeForce RTX 5070      WDDM  |   00000000:01:00.0  On |                  N/A |
+| 36%   48C    P3             21W /  250W |     319MiB /  12227MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|    0   N/A  N/A            1300    C+G   ...ed_copilot\copilotapphost.exe      N/A      |
+|    0   N/A  N/A            5764    C+G   ..._pzs8sxrjxfjjc\app\claude.exe      N/A      |
+|    0   N/A  N/A            6872    C+G   ...indows\System32\ShellHost.exe      N/A      |
+|    0   N/A  N/A            7220    C+G   ..._cw5n1h2txyewy\SearchHost.exe      N/A      |
+|    0   N/A  N/A            7276    C+G   ...2txyewy\CrossDeviceResume.exe      N/A      |
+|    0   N/A  N/A            7524    C+G   ...m Files (x86)\Steam\steam.exe      N/A      |
+|    0   N/A  N/A            7780    C+G   C:\Windows\explorer.exe               N/A      |
+|    0   N/A  N/A            7968    C+G   ...em32\ApplicationFrameHost.exe      N/A      |
+|    0   N/A  N/A            8256    C+G   ...y\StartMenuExperienceHost.exe      N/A      |
+|    0   N/A  N/A            9200    C+G   ...ntrolPanel\SystemSettings.exe      N/A      |
+|    0   N/A  N/A            9892    C+G   ...iles\Riot Vanguard\vgtray.exe      N/A      |
+|    0   N/A  N/A           10608    C+G   ...5n1h2txyewy\TextInputHost.exe      N/A      |
+|    0   N/A  N/A           10936    C+G   ....0.4370.45\msedgewebview2.exe      N/A      |
+|    0   N/A  N/A           12468    C+G   ...t\Edge\Application\msedge.exe      N/A      |
+|    0   N/A  N/A           13548    C+G   ...8bbwe\PhoneExperienceHost.exe      N/A      |
+|    0   N/A  N/A           15508    C+G   ...\cef.win64\steamwebhelper.exe      N/A      |
+|    0   N/A  N/A           16368    C+G   ...t\Edge\Application\msedge.exe      N/A      |
+|    0   N/A  N/A           18632    C+G   ...s\Launcher.cn\Launcher.cn.exe      N/A      |
+|    0   N/A  N/A           19336    C+G   ..._pzs8sxrjxfjjc\app\claude.exe      N/A      |
+|    0   N/A  N/A           22680    C+G   ...xyewy\ShellExperienceHost.exe      N/A      |
+|    0   N/A  N/A           23004    C+G   ...kyb3d8bbwe\EdgeGameAssist.exe      N/A      |
+|    0   N/A  N/A           31008    C+G   ...ot\Application\copilotapp.exe      N/A      |
++-----------------------------------------------------------------------------------------+
