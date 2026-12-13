@@ -3,3 +3,8 @@
 {"progress": "17/150", "resumed": 0, "mean_max_placed": 0.824, "agent_s": 16.582, "seconds": 22.471, "minutes": 1.0, "eta_minutes": 8.2}
 {"progress": "42/150", "resumed": 0, "mean_max_placed": 0.881, "agent_s": 15.693, "seconds": 21.993, "minutes": 2.1, "eta_minutes": 5.5}
 {"progress": "67/150", "resumed": 0, "mean_max_placed": 0.985, "agent_s": 15.225, "seconds": 21.519, "minutes": 3.1, "eta_minutes": 3.9}
+{"progress": "85/150", "resumed": 0, "mean_max_placed": 0.976, "agent_s": 15.099, "seconds": 21.346, "minutes": 4.1, "eta_minutes": 3.2}
+{"progress": "111/150", "resumed": 0, "mean_max_placed": 1.063, "agent_s": 14.747, "seconds": 21.053, "minutes": 5.2, "eta_minutes": 1.8}
+{"progress": "137/150", "resumed": 0, "mean_max_placed": 1.124, "agent_s": 14.492, "seconds": 20.881, "minutes": 6.3, "eta_minutes": 0.6}
+{"progress": "150/150", "resumed": 0, "mean_max_placed": 1.147, "agent_s": 14.277, "seconds": 20.617, "minutes": 6.6, "eta_minutes": 0.0}
+{"policy": "checkpoints\\policy\\df-smwm-c1-sigma04\\policy.pt", "config": {"candidates": 16, "generate": 16, "execute": 1, "tau": 0.25, "decode": 64, "attempts": 0, "register": 0}, "sample_seed": 2, "episodes": 150, "success": 0.0, "reached": {"placed>=1": 0.7466666666666667, "placed>=2": 0.3466666666666667, "placed>=3": 0.05333333333333334, "placed>=4": 0.0}, "max_placed_hist": {"0": 38, "1": 60, "2": 44, "3": 8}, "grasped": 0.98, "lifted": 0.86, "mean_steps_success": null, "ground_fall_episodes": 0.07333333333333333, "mean_max_placed": 1.1466666666666667, "wall_s": 398.0}
