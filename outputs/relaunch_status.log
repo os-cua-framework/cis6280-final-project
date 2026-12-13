@@ -46,3 +46,5 @@
 [2026-12-13 13:04:32] relaunch driver started
 [2026-12-13 13:04:32] item12 track:{"decode":512} seeds [2, 3]: cached episodes before the run {2: 80, 3: 0}
 [2026-12-13 13:04:34] item12 track:{"decode":512} seeds [2, 3] started: relaunch_12_2.log
+[2026-12-13 13:53:33] item12 track:{"decode":512} seeds [2, 3] finished, exit=0
+[2026-12-13 13:53:33] relaunch queue done
