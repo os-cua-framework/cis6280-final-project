@@ -5,3 +5,18 @@
 {"progress": "132/150", "resumed": 0, "mean_max_placed": 0.773, "agent_s": 5.041, "seconds": 10.703, "minutes": 3.1, "eta_minutes": 0.4}
 {"progress": "150/150", "resumed": 0, "mean_max_placed": 0.807, "agent_s": 4.88, "seconds": 10.556, "minutes": 3.4, "eta_minutes": 0.0}
 {"policy": "checkpoints\\policy\\df-smwm-c1-sigma04\\policy.pt", "config": {"candidates": 16, "generate": 16, "execute": 1, "tau": 0.25, "decode": 1, "attempts": 0}, "sample_seed": 2, "episodes": 150, "success": 0.0, "reached": {"placed>=1": 0.5733333333333334, "placed>=2": 0.2, "placed>=3": 0.03333333333333333, "placed>=4": 0.0}, "max_placed_hist": {"0": 64, "1": 56, "2": 25, "3": 5}, "grasped": 1.0, "lifted": 0.9266666666666666, "mean_steps_success": null, "ground_fall_episodes": 0.18666666666666668, "mean_max_placed": 0.8066666666666666, "wall_s": 206.3}
+{"progress": "37/150", "resumed": 0, "mean_max_placed": 0.919, "agent_s": 5.857, "seconds": 11.678, "minutes": 1.0, "eta_minutes": 3.2}
+{"progress": "85/150", "resumed": 0, "mean_max_placed": 0.988, "agent_s": 5.122, "seconds": 11.0, "minutes": 2.1, "eta_minutes": 1.6}
+{"progress": "138/150", "resumed": 0, "mean_max_placed": 0.913, "agent_s": 4.666, "seconds": 10.382, "minutes": 3.1, "eta_minutes": 0.3}
+{"progress": "150/150", "resumed": 0, "mean_max_placed": 0.907, "agent_s": 4.624, "seconds": 10.329, "minutes": 3.3, "eta_minutes": 0.0}
+{"policy": "checkpoints\\policy\\df-smwm-c1-sigma04\\policy.pt", "config": {"candidates": 16, "generate": 16, "execute": 1, "tau": 0.25, "decode": 1, "attempts": 0}, "sample_seed": 3, "episodes": 150, "success": 0.0, "reached": {"placed>=1": 0.6066666666666667, "placed>=2": 0.23333333333333334, "placed>=3": 0.06, "placed>=4": 0.006666666666666667}, "max_placed_hist": {"0": 59, "1": 56, "2": 26, "3": 8, "4": 1}, "grasped": 1.0, "lifted": 0.84, "mean_steps_success": null, "ground_fall_episodes": 0.13333333333333333, "mean_max_placed": 0.9066666666666666, "wall_s": 198.4}
+| variant | episodes | ≥1 | ≥2 | ≥3 | 4 | mean boxes | published baseline, same episodes | difference (95% CI) | P(≥2\|≥1) | P(≥3\|≥2) | agent_s | × baseline | vs track:{"decode":1} (95% CI) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| track:{"decode":1} | 300/300 | 59.0% | 21.7% | 4.7% | 0.3% | **0.857** | 1.307 | -0.450 (-0.590 to -0.307) | 36.7% | 21.5% | 4.8 |  |  |
+
+Published: one sample, no goal 1.27; baseline planner 1.41 (300 validation scenes x seeds 0, 2, 3).
+published baseline = the course's baseline run on the same scenes and sampler seeds (another machine, so not the
+same random draws).
+x baseline = agent_s ratio to the baseline run here on the same episodes; it only means something when both ran
+with the same number of workers. Confidence intervals are paired bootstraps over shared episodes.
+exit=0 finished 2026-12-13 04:04:38
