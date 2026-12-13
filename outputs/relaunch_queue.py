@@ -24,7 +24,7 @@ STATUS = Q.OUT/'relaunch_status.log'
 DRIVERS = ('queue_d8aa008.py', 'queue2_d8aa008.py', 'relaunch_queue.py --work')  # the launcher itself is not a driver
 GPU_JOBS = ('assignment/planning/sweep.py', 'assignment\\planning\\sweep.py', 'assignment.training.planning.evaluate',
             'render_cases.py', 'multiprocessing.spawn')
-DETACH = 0x00000008 | 0x00000200 | 0x08000000  # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP | CREATE_NO_WINDOW
+DETACH = 0x00000200 | 0x08000000  # CREATE_NEW_PROCESS_GROUP | CREATE_NO_WINDOW: a hidden console that children inherit, so no window opens (Dec 13)
 
 
 def now():

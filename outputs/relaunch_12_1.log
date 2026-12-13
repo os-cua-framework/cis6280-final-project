@@ -27,3 +27,14 @@
 {"progress": "143/150", "resumed": 0, "mean_max_placed": 2.266, "agent_s": 100.778, "seconds": 110.326, "minutes": 33.7, "eta_minutes": 1.6}
 {"progress": "150/150", "resumed": 0, "mean_max_placed": 2.273, "agent_s": 99.818, "seconds": 109.279, "minutes": 34.6, "eta_minutes": 0.0}
 {"policy": "checkpoints\\policy\\df-smwm-c1-sigma04\\policy.pt", "config": {"candidates": 16, "generate": 16, "execute": 1, "tau": 0.25, "decode": 512, "attempts": 0}, "sample_seed": 0, "episodes": 150, "success": 0.06, "reached": {"placed>=1": 0.98, "placed>=2": 0.84, "placed>=3": 0.36666666666666664, "placed>=4": 0.08666666666666667}, "max_placed_hist": {"0": 3, "1": 21, "2": 71, "3": 42, "4": 13}, "grasped": 1.0, "lifted": 0.9933333333333333, "mean_steps_success": 1616.888888888889, "ground_fall_episodes": 0.14666666666666667, "mean_max_placed": 2.2733333333333334, "wall_s": 2074.9}
+{"progress": "1/150", "resumed": 0, "mean_max_placed": 2.0, "agent_s": 104.9, "seconds": 111.3, "minutes": 1.9, "eta_minutes": 276.7}
+{"progress": "9/150", "resumed": 0, "mean_max_placed": 2.111, "agent_s": 105.922, "seconds": 113.878, "minutes": 3.7, "eta_minutes": 57.6}
+{"progress": "17/150", "resumed": 0, "mean_max_placed": 2.294, "agent_s": 104.212, "seconds": 112.5, "minutes": 5.3, "eta_minutes": 41.1}
+{"progress": "25/150", "resumed": 0, "mean_max_placed": 2.36, "agent_s": 103.484, "seconds": 112.068, "minutes": 7.0, "eta_minutes": 34.9}
+{"progress": "33/150", "resumed": 0, "mean_max_placed": 2.364, "agent_s": 102.403, "seconds": 111.203, "minutes": 8.8, "eta_minutes": 31.1}
+{"progress": "41/150", "resumed": 0, "mean_max_placed": 2.39, "agent_s": 101.99, "seconds": 111.012, "minutes": 10.6, "eta_minutes": 28.2}
+{"progress": "49/150", "resumed": 0, "mean_max_placed": 2.429, "agent_s": 101.731, "seconds": 110.892, "minutes": 12.4, "eta_minutes": 25.6}
+{"progress": "57/150", "resumed": 0, "mean_max_placed": 2.456, "agent_s": 101.626, "seconds": 110.895, "minutes": 14.1, "eta_minutes": 23.1}
+{"progress": "64/150", "resumed": 0, "mean_max_placed": 2.375, "agent_s": 101.23, "seconds": 110.58, "minutes": 15.2, "eta_minutes": 20.4}
+{"progress": "66/150", "resumed": 0, "mean_max_placed": 2.364, "agent_s": 101.155, "seconds": 110.538, "minutes": 16.2, "eta_minutes": 20.6}
+{"progress": "73/150", "resumed": 0, "mean_max_placed": 2.329, "agent_s": 101.089, "seconds": 110.519, "minutes": 18.0, "eta_minutes": 19.0}
