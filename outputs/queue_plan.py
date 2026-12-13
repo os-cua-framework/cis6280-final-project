@@ -41,9 +41,9 @@ PLAN = [  # revised order from the user (Dec 13): no remeasurement of the course
     *units('5b', ['track'], HELD, [2, 3], 'outputs/ablation', trace=True),
     *units('10', ['track'], HELD, [0, 2, 3], 'outputs/timing-w8'),
     *units('11', ['track:{"decode":16}'], HELD, [0, 2, 3], 'outputs/timing-w8'),
-    *units('8', ['track:{"decode":256}', 'track:{"decode":1024}'], HELD, [0, 2, 3], 'outputs/ablation'),
-    *units('9', ['track', 'baseline', 'servo-only', 'track:{"decode":16}', 'track:{"decode":256}',
-                 'track:{"decode":1024}'], TIMING24, [0], 'outputs/timing-w1', workers=1),
+    *units('8', ['track:{"decode":256}'], HELD, [0, 2, 3], 'outputs/ablation'),  # decode 1024 dropped (user, Dec 13)
+    *units('9', ['track', 'baseline', 'servo-only', 'track:{"decode":16}', 'track:{"decode":256}'], TIMING24, [0],
+           'outputs/timing-w1', workers=1),
     *units('4', ['one-sample'], TEST100, [0, 2, 3], 'outputs/rehearsal'),
 ]
 

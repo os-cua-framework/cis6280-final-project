@@ -1,7 +1,16 @@
 ## Notes
 
-- Windows settings: nothing has been changed by Claude. Windows Update installed KB5143579 and other updates on
-  Dec 13 between 02:03 and 02:34 and has a restart pending; pausing updates waits for the user's own yes.
+- Windows settings changed by Claude on the user's own request (Dec 13), all in
+  HKLM\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings (the key the Settings app writes; no elevation, policy or
+  service change):
+  - 02:47:35, "pause updates for a week": added PauseUpdatesStartTime, PauseFeatureUpdatesStartTime,
+    PauseQualityUpdatesStartTime = 2026-12-13T07:47:35Z and PauseUpdatesExpiryTime, PauseFeatureUpdatesEndTime,
+    PauseQualityUpdatesEndTime = 2026-12-20T07:47:35Z (none existed before). Undo: Settings > Windows Update >
+    Resume updates.
+  - 02:50:05, active hours: ActiveHoursStart 11 -> 5, ActiveHoursEnd 5 -> 23 (05:00-23:00). Undo: Settings >
+    Windows Update > Advanced options > Active hours.
+  - After both, UpdatePolicy\Settings shows PausedQualityStatus=1 and PausedFeatureStatus=1. The restart for the
+    updates installed 02:03-02:34 (KB5143579 and others) is still pending (RebootRequired True).
 - Item 1 ran from the first driver (queue_d8aa008.py, started 02:12 at d8aa008). Planner was pulled to 9f8845a at
   02:32 (servo-only fix in registered.py only); the "(HEAD d8aa008 ...)" header line of ablation_s0_w8.log is
   hard-coded and stale, the code field of each report JSON is the commit at the time the report was written.
