@@ -40,10 +40,12 @@ PUBLISHED = 'checkpoints/eval/planning-val300/goal-candidates16-tau0.25.sample{}
 FULL = {'candidates': 32, 'generate': 16, 'execute': 1, 'track': 'phase', 'clock': 1.0, 'slack': 1.5, 'keep': 4, 'idle': 20}
 VARIANTS = {
     'baseline': ('goal', {'candidates': 16, 'generate': 16, 'execute': 1, 'tau': 0.25}),
+    'one-sample': ('df', {'generate': 16, 'execute': 1}),  # the course's one-sample policy, no subgoals
     # the reported planner: decoded reference + camera registration, 64 decoding samples, no regrasp
     'track': ('track', {'candidates': 16, 'generate': 16, 'execute': 1, 'tau': 0.25, 'decode': 64, 'attempts': 0}),
     'track-blind': ('track', {'candidates': 16, 'generate': 16, 'execute': 1, 'tau': 0.25, 'decode': 64, 'attempts': 0,
                               'register': 0}),  # no registration
+    'servo-only': ('servo', {'candidates': 16, 'generate': 16, 'execute': 1, 'tau': 0.25}),  # baseline + registration, no decoding
     # earlier planners, none above the baseline (see README.md)
     'gated': ('event', {'candidates': 16, 'generate': 16, 'execute': 1, 'tau': 0.25}),  # baseline + event-gated schedule
     'prompted': ('event', {'candidates': 16, 'generate': 16, 'execute': 1, 'tau': 0.25, 'prompt': 8}),  # + reference-prompted candidates
@@ -86,7 +88,8 @@ def variant(name):
 
 def folder(out, kind):
     """<out>/<kind>-<hash of the agent code>: after a code change nothing resumes from stale episodes."""
-    extra = {'phase': ['planner.py'], 'event': ['gated.py', 'progress.py'], 'track': ['tracking.py', 'gated.py', 'progress.py']}
+    extra = {'phase': ['planner.py'], 'event': ['gated.py', 'progress.py'], 'track': ['tracking.py', 'gated.py', 'progress.py'],
+             'servo': ['registered.py', 'tracking.py', 'gated.py', 'progress.py']}
     files = [PLANNING/'agent.py']+[PLANNING/name for name in extra.get(kind, [])]
     return out/f"{kind}-{hashlib.sha1(b''.join(f.read_bytes() for f in files)).hexdigest()[:8]}"
 

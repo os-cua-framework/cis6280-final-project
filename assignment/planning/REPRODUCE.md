@@ -97,6 +97,8 @@ go through the NVIDIA driver, and the check is the way to tell.
 | `baseline` | the course's `GoalPlanningAgent`, 16 candidates |
 | `track` | the reported planner (`tracking.py`): decoded reference, replay, camera registration; `decode` 64, `attempts` 0 |
 | `track-blind` | `track` without the camera registration |
+| `servo-only` | the course planner with `track`'s camera registration and no decoding (`registered.py`); registration frames come from the subgoal frames |
+| `one-sample` | the course's one-sample policy (`--kind df`), no subgoals |
 | `gated`, `prompted`, `replay`, `lead`, `carry`, `regrasp` | earlier planners on top of the baseline (`gated.py`); none beat it |
 | `full` and its ablations | the first phase-tracking planner (`planner.py`); not better than the baseline |
 
@@ -107,6 +109,19 @@ go through the NVIDIA driver, and the check is the way to tell.
 ```
 
 The last line is the official run (900 episodes, about 40 minutes for `track`).
+
+## Ablations on the held-out validation scenes
+
+The ablations of the report use validation scenes 151 to 300, which never informed a design choice, with
+sampler seeds 0, 2, 3 and the reported configuration, so that the full planner and the course planner on
+exactly these episodes come from the official runs. Scene 151 of the validation split is seed 101647.
+
+```powershell
+python assignment\planning\sweep.py run servo-only track track-blind "track:{\"decode\":1}" "track:{\"decode\":4}" "track:{\"decode\":16}" "track:{\"ahead\":0}" --start-seed 101647 --scenes 150 --seeds 0 --workers 8 --trace --out outputs/ablation
+```
+
+The same command with `--seeds 2 3` (and without `track`, whose seeds 2 and 3 are in the official run) gives
+the other two seeds.
 
 ## Scenes outside the validation set
 
