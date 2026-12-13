@@ -17,3 +17,6 @@
 [2026-12-13 04:04:38] item3 track:{"decode":1} seeds [2, 3] finished, exit=0
 [2026-12-13 04:04:38] item3 track:{"decode":4} seeds [2, 3]: cached episodes before the run {2: 0, 3: 0}
 [2026-12-13 04:04:40] item3 track:{"decode":4} seeds [2, 3] started: relaunch_3_3.log
+[2026-12-13 04:12:00] item3 track:{"decode":4} seeds [2, 3] finished, exit=0
+[2026-12-13 04:12:00] item3 track:{"decode":16} seeds [2, 3]: cached episodes before the run {2: 0, 3: 0}
+[2026-12-13 04:12:02] item3 track:{"decode":16} seeds [2, 3] started: relaunch_3_4.log
