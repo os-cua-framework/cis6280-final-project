@@ -38,3 +38,5 @@
 [2026-12-13 08:01:15] item8 track:{"decode":256} seeds [0, 2, 3] finished, exit=0
 [2026-12-13 08:01:15] item4 one-sample seeds [0, 2, 3]: cached episodes before the run {0: 0, 2: 0, 3: 0}
 [2026-12-13 08:01:17] item4 one-sample seeds [0, 2, 3] started: relaunch_4_1.log
+[2026-12-13 08:53:14] item4 one-sample seeds [0, 2, 3] finished, exit=0
+[2026-12-13 08:53:14] relaunch queue done

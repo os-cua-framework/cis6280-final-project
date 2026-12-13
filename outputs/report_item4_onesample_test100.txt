@@ -1,0 +1,13 @@
+=== python assignment/planning/sweep.py report one-sample track baseline --scenes 100 --seeds 0 2 3 --split test --start-seed 200000 --goals dataset/goals/scripted-test100-every80/goals.npz --out outputs/rehearsal   (HEAD 9f8845a)
+| variant | episodes | ≥1 | ≥2 | ≥3 | 4 | mean boxes | published baseline, same episodes | difference (95% CI) | P(≥2\|≥1) | P(≥3\|≥2) | agent_s | × baseline | vs one-sample (95% CI) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| one-sample | 300/300 | 80.7% | 37.0% | 7.3% | 1.3% | **1.263** |  |  | 45.9% | 19.8% | 75.0 | 0.41 (n=300) |  |
+| track | 300/300 | 97.3% | 80.7% | 35.0% | 9.7% | **2.227** |  |  | 82.9% | 43.4% | 12.5 | 0.07 (n=300) | +0.963 (+0.813 to +1.107), n=300 |
+| baseline | 300/300 | 87.0% | 40.7% | 8.0% | 1.0% | **1.367** |  |  | 46.7% | 19.7% | 184.5 |  | +0.103 (-0.027 to +0.233), n=300 |
+
+x baseline = agent_s ratio to the baseline run here on the same episodes; it only means something when both ran
+with the same number of workers. Confidence intervals are paired bootstraps over shared episodes.
+one-sample: -0.103 boxes over the baseline run here. The course computes Performance from this difference on
+  its held-out scenes, 10 + 10 x difference / 0.3 clipped to 0..20: here 7/20 if the agent_s ratio is within 3x.
+track: +0.860 boxes over the baseline run here. The course computes Performance from this difference on
+  its held-out scenes, 10 + 10 x difference / 0.3 clipped to 0..20: here 20/20 if the agent_s ratio is within 3x.
