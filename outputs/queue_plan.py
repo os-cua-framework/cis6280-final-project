@@ -41,6 +41,7 @@ PLAN = [  # revised by the user (Dec 13): no course-baseline remeasurement, no t
     *units('5b', ['track'], HELD, [2, 3], 'outputs/ablation', trace=True),
     *units('8', ['track:{"decode":256}'], HELD, [0, 2, 3], 'outputs/ablation'),
     *units('4', ['one-sample'], TEST100, [0, 2, 3], 'outputs/rehearsal'),
+    *units('12', ['track:{"decode":512}'], HELD, [0, 2, 3], 'outputs/ablation'),  # added by the user, Dec 13 11:28
 ]
 
 
