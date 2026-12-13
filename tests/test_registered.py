@@ -48,6 +48,39 @@ class Registered(unittest.TestCase):
         for frame in goals[:4]:
             np.testing.assert_array_equal(ours.step(frame), base.step(frame))
 
+    def test_course_planner_until_a_registration_frame_is_passed(self):
+        from assignment.training.planning.agent import GoalPlanningAgent
+        init, goals = reference()
+        ours, base = self.agent(), GoalPlanningAgent(self.policy, 'cpu', n_steps=3, candidates=4)
+        ours.reset(goals, init, 7)
+        base.reset(goals, init, 7)
+        ours.pending, ours.stops = None, [99]                     # a registration frame the planner never passes
+        for frame in list(goals[:6])+[scene()]:
+            np.testing.assert_array_equal(ours.step(frame), base.step(frame))
+        self.assertEqual((ours.index, len(ours.executed)), (base.index, len(base.executed)))
+
+    def test_a_frame_passed_while_registering_is_registered_next(self):
+        from assignment.training.planning.registered import REGISTER
+        from assignment.training.planning.tracking import hand_position
+        init, goals = reference()
+        agent = self.agent(tolerance=1.1, corrections=10)
+        agent.reset(goals, init, 0)
+        agent.pending, agent.stops = None, [3, 4]
+        agent.reference = np.tile(ORIGIN-.5, (17, 1))             # the hand is where frames 3 and 4 show it
+        agent.reference[4] = ORIGIN-.5+np.array([2., 0., 0.])@CAMERA
+        wrist = np.zeros(3)
+        for b in range(12):
+            agent.moves.append(wrist.copy())
+            agent.seen.append(hand_position(view(wrist)))
+            wrist[b % 3] += .5 if b < 6 else -.5
+        agent.odometer, agent.index = wrist.copy(), 1
+        jumps = iter([3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4])     # the index passes frame 3, then frame 4 in the same step
+        agent.goal_index = lambda z: setattr(agent, 'index', max(agent.index, next(jumps))) or agent.index
+        agent.step(view(agent.odometer))                          # frame 3: within tolerance, the planner goes on
+        self.assertEqual(agent.done, {3})
+        agent.step(view(agent.odometer))                          # frame 4 was passed inside that planner step
+        self.assertEqual((agent.mode, agent.target, agent.done), (REGISTER, 4, {3, 4}))
+
     def test_registration_when_the_planner_reaches_a_frame(self):
         from assignment.training.planning.registered import PLAN, REGISTER
         from assignment.training.planning.tracking import hand_position

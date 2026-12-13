@@ -7,10 +7,11 @@ the first subgoal frame in which each box has left the table (a pick) and the fi
 the tower (a place). The frame just before each such event is the reference's last view of the hand
 before that grasp or release, and these frames are the registration points.
 
-The agent is the course planner (agent.GoalPlanningAgent) step for step. When the planner's subgoal index
-moves past a registration frame k, which happens once the live latent has come close to frame k, the agent
-pauses the planner and servoes the wrist until the hand's pixel centroid in both views matches frame k,
-exactly as tracking.py does (same tolerance, gain, step limit and cap on corrections). The pixel-to-wrist
+The agent is the course planner (agent.GoalPlanningAgent) step for step: as long as no registration frame
+has been passed, it returns exactly the course planner's actions. When the planner's subgoal index moves past
+a registration frame k, which happens once the live latent has come close to frame k, the agent pauses the
+planner and servoes the wrist until the hand's pixel centroid in both views matches frame k, exactly as
+tracking.py does (same tolerance, gain, step limit and cap on corrections). The pixel-to-wrist
 map is fitted from the agent's own wrist moves only, because there are no decoded wrist steps to add. Then
 the planner resumes towards the next subgoal. Like tracking.py, this reads only the episode's first frame,
 its subgoal frames and the camera frames.
@@ -35,14 +36,15 @@ class RegisteredPlanningAgent(GoalPlanningAgent):
     def __init__(self, policy_path, device='cuda', candidates=16, tau=.25, tolerance=.7, corrections=8, gain=.8, speed=3.,
                  **kwargs):
         self.tolerance, self.corrections, self.gain, self.speed = float(tolerance), int(corrections), float(gain), float(speed)
-        self.trace, self.episode, self.pending = [], None, None
+        self.trace, self.episode, self.pending, self.latent = [], None, None, None
         super().__init__(policy_path, device, candidates, tau, **kwargs)
 
     def reset(self, goal_frames=None, init_frame=None, seed=None):
         self._write_trace()
+        self.latent = None
         super().reset(goal_frames, init_frame, seed)
         self.trace, self.episode = [], seed
-        self.stops, self.done, self.mode, self.target = [], set(), PLAN, -1
+        self.stops, self.done, self.mode, self.target = [], set(), PLAN, -1  # stops: frames to register at
         self.odometer, self.moves, self.seen = np.zeros(WRIST), [], []
         self.count, self.error = 0, float('nan')
         # Finding the registration frames reads every subgoal frame, so like tracking.py's decoding it is
@@ -90,6 +92,13 @@ class RegisteredPlanningAgent(GoalPlanningAgent):
         self.count += 1
         return block
 
+    def _encode(self, frames):
+        """The planner's step encodes the live frame; step() has done that already and hands the latent over."""
+        if self.latent is not None:
+            z, self.latent = self.latent, None
+            return z[None]
+        return super()._encode(frames)
+
     def _observe(self, z, block):
         """Keep the planner's context (recent latents and the blocks executed after them) in step during a correction."""
         self.frames = (self.frames+[z])[-self.encoder.cfg.context:]
@@ -106,21 +115,21 @@ class RegisteredPlanningAgent(GoalPlanningAgent):
         position = hand_position(frame)
         self.moves.append(self.odometer.copy())
         self.seen.append(position)
-        z = None
-        if self.mode == PLAN and self.stops:
-            z = self._encode(frame[None])[0]
-            before = self.index
+        z = self._encode(frame[None])[0]
+        if self.mode == PLAN:
             self.goal_index(z)  # the planner's own subgoal rule; its step below finds the same index
-            passed = [k for k in self.stops if before <= k-1 < self.index and k not in self.done]
+            # Subgoal index i means that the planner has passed frames 1..i and aims at frame i+1.
+            passed = [k for k in self.stops if k <= self.index and k not in self.done]
             if passed:
-                self.mode, self.target, self.count, self.queue = REGISTER, max(passed), 0, []
+                self.mode, self.target, self.count = REGISTER, max(passed), 0
                 self.done.update(passed)
         block = self._correct(position) if self.mode == REGISTER else None
         if block is None:
             self.mode = PLAN
+            self.latent = z
             block = super().step(frame)
         else:
-            self._observe(self._encode(frame[None])[0] if z is None else z, block)
+            self._observe(z, block)
         self.odometer = self.odometer+block[:, :WRIST].sum(0)
         if os.environ.get(TRACE_ENV):
             self.trace.append((self.index, self.mode, self.error, self.count, self.target))
