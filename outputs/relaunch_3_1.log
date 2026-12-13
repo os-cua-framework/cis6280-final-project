@@ -1,0 +1,5 @@
+=== python assignment/planning/sweep.py run track-blind --start-seed 101647 --scenes 150 --seeds 2 3 --workers 8 --trace --out outputs/ablation   (HEAD 9f8845a, started 2026-12-13 03:44:57)
+=== track-blind: python -m assignment.training.planning.evaluate checkpoints/policy/df-smwm-c1-sigma04/policy.pt --world-model checkpoints/jepa/smwm-c3/model.pt --kind track --goals dataset/goals/scripted-val300-every80/goals.npz --split val --start-seed 101647 --scenes 150 --target-count 4 --horizon 1795 --sample-seeds 2 3 --configs '{"candidates":16,"generate":16,"execute":1,"tau":0.25,"decode":64,"attempts":0,"register":0}' --gpus 0 --workers 8 --videos 0 --out-dir 'C:\cis6280\outputs\ablation\track-935edd5e' --resume
+{"progress": "17/150", "resumed": 0, "mean_max_placed": 0.824, "agent_s": 16.582, "seconds": 22.471, "minutes": 1.0, "eta_minutes": 8.2}
+{"progress": "42/150", "resumed": 0, "mean_max_placed": 0.881, "agent_s": 15.693, "seconds": 21.993, "minutes": 2.1, "eta_minutes": 5.5}
+{"progress": "67/150", "resumed": 0, "mean_max_placed": 0.985, "agent_s": 15.225, "seconds": 21.519, "minutes": 3.1, "eta_minutes": 3.9}

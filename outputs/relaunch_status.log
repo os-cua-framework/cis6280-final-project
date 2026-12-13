@@ -8,3 +8,6 @@
 [2026-12-13 02:57:56] waiting for running GPU jobs to end: [1396, 11204, 29444, 4116, 30436, 27616, 21164, 34884, 13484, 32108, 28884, 10288]
 [2026-12-13 03:42:27] stop_after_servo: servo-only report df-smwm-c1-sigma04.policy.servo.candidates16_execute1_generate16_tau0.25.val-t4.wm-smwm-c3-model.scripted-val300-every80.seed101647-n150-h1795.json written; stopped sweep tree 1396: ['SUCCESS: The process with PID 1396 (child process of PID 16776) has been terminated.']
 [2026-12-13 03:42:52] item2 render_cases started: render_cases.log
+[2026-12-13 03:44:56] item2 render_cases finished, exit=0
+[2026-12-13 03:44:56] item3 track-blind seeds [2, 3]: cached episodes before the run {2: 0, 3: 0}
+[2026-12-13 03:44:57] item3 track-blind seeds [2, 3] started: relaunch_3_1.log
