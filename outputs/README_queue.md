@@ -7,7 +7,7 @@
 It skips every finished variant and seed, and `--resume` skips finished episodes inside an unfinished one.
 It refuses to start while another queue driver runs and waits for any running GPU job to end.
 
-Updated 2026-12-13 02:45:27 by autopush.py. Code HEAD: 9f8845a.
+Updated 2026-12-13 02:47:35 by autopush.py. Code HEAD: 9f8845a.
 Windows restart: RebootRequired True, CBS RebootPending True,
 predicted restart window 2026-12-13 07:39 to 2026-12-13 10:39, updates paused until not paused, active hours 11:00-5:00.
 
@@ -21,7 +21,7 @@ Order: 1, 2, 3 (six variants, seeds 2 3), 5a, 5b, 10, 11, 8, 9, 4 (items 6 and 7
 | 1 | `track:{"decode":4}` | 0 | done | 1.607 | 5.53 | 247.1 | 9f8845a |
 | 1 | `track:{"decode":16}` | 0 | done | 2.180 | 6.77 | 266.4 | 9f8845a |
 | 1 | `track:{"ahead":0}` | 0 | done | 2.140 | 12.41 | 382.1 | 9f8845a |
-| 1 | `servo-only` | 0 | pending (0/150 episodes cached) | | | | |
+| 1 | `servo-only` | 0 | running or interrupted (8/150 episodes cached) | | | | |
 | 1 | `baseline` | 0 | pending (0/150 episodes cached) | | | | |
 | 2 | render_cases.py --out outputs/cases | - | pending | | | | |
 | 3 | `track-blind` | 2 | pending (0/150 episodes cached) | | | | |

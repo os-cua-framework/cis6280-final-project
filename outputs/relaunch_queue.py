@@ -50,7 +50,9 @@ def processes():
 
 
 def others(names, me):
-    return [(pid, cmd) for pid, cmd in processes() if pid != me and any(n in cmd for n in names)]
+    """Python processes matching names, other than this one and its venv launcher (the parent)."""
+    skip = {me, __import__('os').getppid()}
+    return [(pid, cmd) for pid, cmd in processes() if pid not in skip and any(n in cmd for n in names)]
 
 
 def snapshot(label):
