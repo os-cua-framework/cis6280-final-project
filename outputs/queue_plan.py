@@ -33,17 +33,13 @@ def units(item, variants, scenes, seeds, out, trace=False, workers=8):
             for v in variants]
 
 
-PLAN = [  # revised order from the user (Dec 13): no remeasurement of the course's published baselines
-    *units('1', ['track', *ABL, 'baseline'], HELD, [0], 'outputs/ablation', trace=True),  # baseline: same-night time reference
+PLAN = [  # revised by the user (Dec 13): no course-baseline remeasurement, no timing-only runs, no decode 1024
+    *units('1', ['track', *ABL[:-1], 'servo-only'], HELD, [0], 'outputs/ablation', trace=True),
     dict(item='2', render=True),
     *units('3', ABL, HELD, [2, 3], 'outputs/ablation', trace=True),
     *units('5a', ['track:{"attempts":2}'], HELD, [0, 2, 3], 'outputs/ablation', trace=True),
     *units('5b', ['track'], HELD, [2, 3], 'outputs/ablation', trace=True),
-    *units('10', ['track'], HELD, [0, 2, 3], 'outputs/timing-w8'),
-    *units('11', ['track:{"decode":16}'], HELD, [0, 2, 3], 'outputs/timing-w8'),
-    *units('8', ['track:{"decode":256}'], HELD, [0, 2, 3], 'outputs/ablation'),  # decode 1024 dropped (user, Dec 13)
-    *units('9', ['track', 'baseline', 'servo-only', 'track:{"decode":16}', 'track:{"decode":256}'], TIMING24, [0],
-           'outputs/timing-w1', workers=1),
+    *units('8', ['track:{"decode":256}'], HELD, [0, 2, 3], 'outputs/ablation'),
     *units('4', ['one-sample'], TEST100, [0, 2, 3], 'outputs/rehearsal'),
 ]
 

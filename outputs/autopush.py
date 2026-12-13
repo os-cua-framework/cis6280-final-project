@@ -102,7 +102,7 @@ Updated {now()} by autopush.py. Code HEAD: {head}.
 Windows restart: RebootRequired {state['RebootRequired']}, CBS RebootPending {state['RebootPending']},
 predicted restart window {state['window']}, updates paused until {state['pause']}, active hours {state['active']}.
 
-Order: 1, 2, 3 (six variants, seeds 2 3), 5a, 5b, 10, 11, 8, 9, 4 (items 6 and 7 dropped on Dec 13).
+Order: 1 (without baseline), 2, 3 (six variants, seeds 2 3), 5a, 5b, 8 (decode 256 only), 4. Dropped on Dec 13: items 6, 7, 9, 10, 11 and decode 1024.
 
 | item | variant | seed | state | mean boxes | mean agent_s | wall_s | code |
 |---|---|---|---|---|---|---|---|

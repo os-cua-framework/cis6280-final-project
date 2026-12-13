@@ -3,3 +3,5 @@
 [2026-12-13 02:45:40] waiting for running GPU jobs to end: [1396, 11204, 29444, 4116, 30436, 27616, 21164, 34884, 13484, 32108, 28884, 10288]
 [2026-12-13 02:53:56] relaunch driver started
 [2026-12-13 02:53:56] waiting for running GPU jobs to end: [1396, 11204, 29444, 4116, 30436, 27616, 21164, 34884, 13484, 32108, 28884, 10288]
+[2026-12-13 02:57:55] stop_after_servo: waiting for the servo-only seed-0 report, then stopping sweep pid 1396
+[2026-12-13 02:57:56] relaunch driver started

@@ -48,3 +48,4 @@
 {"progress": "1/150", "resumed": 0, "mean_max_placed": 2.0, "agent_s": 180.4, "seconds": 188.7, "minutes": 3.2, "eta_minutes": 478.6}
 {"progress": "9/150", "resumed": 0, "mean_max_placed": 1.111, "agent_s": 186.011, "seconds": 193.344, "minutes": 6.5, "eta_minutes": 102.2}
 {"progress": "17/150", "resumed": 0, "mean_max_placed": 1.235, "agent_s": 189.382, "seconds": 196.565, "minutes": 9.7, "eta_minutes": 75.6}
+{"progress": "25/150", "resumed": 0, "mean_max_placed": 1.12, "agent_s": 189.684, "seconds": 196.552, "minutes": 12.7, "eta_minutes": 63.7}
