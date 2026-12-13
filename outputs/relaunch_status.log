@@ -41,3 +41,5 @@
 [2026-12-13 08:53:14] item4 one-sample seeds [0, 2, 3] finished, exit=0
 [2026-12-13 08:53:14] relaunch queue done
 [2026-12-13 11:28:25] relaunch driver started
+[2026-12-13 11:28:25] item12 track:{"decode":512} seeds [0, 2, 3]: cached episodes before the run {0: 0, 2: 0, 3: 0}
+[2026-12-13 11:28:27] item12 track:{"decode":512} seeds [0, 2, 3] started: relaunch_12_1.log
