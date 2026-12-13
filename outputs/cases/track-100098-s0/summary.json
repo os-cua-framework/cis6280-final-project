@@ -1,0 +1,24 @@
+{
+ "kind": "track",
+ "scene": 100098,
+ "sample_seed": 0,
+ "config": {
+  "candidates": 16,
+  "generate": 16,
+  "execute": 1,
+  "tau": 0.25,
+  "decode": 64,
+  "attempts": 0
+ },
+ "code": "9f8845aece46c40974aafb476ad97d2c944d8931",
+ "max_placed": 4,
+ "final_count": 4,
+ "stage_steps": [
+  328,
+  732,
+  1141,
+  1618
+ ],
+ "ground_falls": 0,
+ "replay_matches": true
+}

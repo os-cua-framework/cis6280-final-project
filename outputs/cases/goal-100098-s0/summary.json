@@ -1,0 +1,19 @@
+{
+ "kind": "goal",
+ "scene": 100098,
+ "sample_seed": 0,
+ "config": {
+  "candidates": 16,
+  "generate": 16,
+  "execute": 1,
+  "tau": 0.25
+ },
+ "code": "9f8845aece46c40974aafb476ad97d2c944d8931",
+ "max_placed": 1,
+ "final_count": 1,
+ "stage_steps": [
+  485
+ ],
+ "ground_falls": 0,
+ "replay_matches": true
+}
