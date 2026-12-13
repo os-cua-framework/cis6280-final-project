@@ -65,6 +65,33 @@ adf6fa6de7b3a8d1a9a9dd1f91673e6acfbacc8f43d7d3270c2b677f37956fac  goal-9ed5bc44/
 c0c74e0cb36f1147844704c5b1055911a1e9d184d688d85d0b3aad42adca3cdc  goal-9ed5bc44/...n100-h1795.sample3.json
 ```
 
+## Ablations and compute curve on held-out validation scenes: `ablation-heldout/`
+
+Experiments A and B of the write-up. All runs use validation scenes 151 to 300 (`--start-seed 101647 --scenes 150`),
+which never informed a design choice, sampler seeds 0, 2, 3, the reported configuration with one setting changed,
+and the same Windows machine with 8 workers, one run at a time (2026-12-13). Code `d8aa008` and `9f8845a`; the two
+commits differ only in `registered.py`, so `tracking.py` and `agent.py` are those of the official run (same folder
+hash `track-935edd5e`). The course planner and the one-sample policy on these scenes are the course's published
+episodes (1.344 and 1.247 mean boxes), not reruns.
+
+| variant (`sweep.py` name) | mean boxes, 3 seeds (seed 0 / 2 / 3) | `agent_s` |
+|---|---|---|
+| `track`, the reported planner | **2.287** (2.413 / 2.227 / 2.220), all 450 episodes identical to the official run | 12.9 s |
+| `track-blind`, decoding without registration | 1.124 (1.140 / 1.147 / 1.087) | 13.3 s |
+| `servo-only`, registration without decoding (`--kind servo`, `registered.py`) | 1.209 (1.240 / 1.167 / 1.220) | 184.7 s |
+| `track:{"decode":1}` | 0.936 (1.093 / 0.807 / 0.907) | 5.0 s |
+| `track:{"decode":4}` | 1.569 (1.607 / 1.653 / 1.447) | 5.2 s |
+| `track:{"decode":16}` | 2.127 (2.180 / 2.113 / 2.087) | 6.6 s |
+| `track:{"decode":256}` | 2.362 (2.353 / 2.487 / 2.247) | 45.5 s |
+| `track:{"ahead":0}`, no second registration before a grasp | 2.200 (2.140 / 2.333 / 2.127) | 13.0 s |
+| `track:{"attempts":2}`, up to two regrasps | 2.253 (2.340 / 2.213 / 2.207) | 13.0 s |
+
+The folders hold the reports, the episode caches (`partial.jsonl`) and `commands.txt`. `trace/` holds the
+per-decision traces of the reported planner and of `servo-only` (written with `sweep.py --trace`); the traces of
+the other variants, the logs of the run queue, and the 512 px frames and planner logs of single episodes
+(`assignment/planning/render_cases.py`, folder `outputs/cases`) are on branch `windows-results`.
+`rehearsal-test100/df-9ed5bc44/` adds the one-sample policy on the 100 test scenes.
+
 ## Earlier run, superseded: `track-2d614c85`
 
 Commit `c9a606b`, config `{"candidates":16,"generate":16,"execute":1,"tau":0.25,"decode":16}` (16 decoding
