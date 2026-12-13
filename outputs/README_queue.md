@@ -7,7 +7,7 @@
 It skips every finished variant and seed, and `--resume` skips finished episodes inside an unfinished one.
 It refuses to start while another queue driver runs and waits for any running GPU job to end.
 
-Updated 2026-12-13 04:06:25 by autopush.py. Code HEAD: 9f8845a.
+Updated 2026-12-13 04:08:28 by autopush.py. Code HEAD: 9f8845a.
 Windows restart: RebootRequired True, CBS RebootPending True,
 predicted restart window 2026-12-13 07:39 to 2026-12-13 10:39, updates paused until 2026-12-20T07:47:35Z, active hours 5:00-23:00.
 
@@ -27,7 +27,7 @@ Order: 1 (without baseline), 2, 3 (six variants, seeds 2 3), 5a, 5b, 8 (decode 2
 | 3 | `track-blind` | 3 | done | 1.087 | 13.17 | 374.6 | 9f8845a |
 | 3 | `track:{"decode":1}` | 2 | done | 0.807 | 4.88 | 206.3 | 9f8845a |
 | 3 | `track:{"decode":1}` | 3 | done | 0.907 | 4.62 | 198.4 | 9f8845a |
-| 3 | `track:{"decode":4}` | 2 | running or interrupted (63/150 episodes cached) | | | | |
+| 3 | `track:{"decode":4}` | 2 | done | 1.653 | 4.98 | 221.6 | 9f8845a |
 | 3 | `track:{"decode":4}` | 3 | pending (0/150 episodes cached) | | | | |
 | 3 | `track:{"decode":16}` | 2 | pending (0/150 episodes cached) | | | | |
 | 3 | `track:{"decode":16}` | 3 | pending (0/150 episodes cached) | | | | |
