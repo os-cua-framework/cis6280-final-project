@@ -26,3 +26,6 @@
 [2026-12-13 04:33:41] item3 track:{"ahead":0} seeds [2, 3] finished, exit=0
 [2026-12-13 04:33:41] item3 servo-only seeds [2, 3]: cached episodes before the run {2: 0, 3: 0}
 [2026-12-13 04:33:43] item3 servo-only seeds [2, 3] started: relaunch_3_6.log
+[2026-12-13 06:37:06] item3 servo-only seeds [2, 3] finished, exit=0
+[2026-12-13 06:37:06] item5a track:{"attempts":2} seeds [0, 2, 3]: cached episodes before the run {0: 0, 2: 0, 3: 0}
+[2026-12-13 06:37:07] item5a track:{"attempts":2} seeds [0, 2, 3] started: relaunch_5a_1.log
