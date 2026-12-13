@@ -32,3 +32,6 @@
 [2026-12-13 06:56:31] item5a track:{"attempts":2} seeds [0, 2, 3] finished, exit=0
 [2026-12-13 06:56:31] item5b track seeds [2, 3]: cached episodes before the run {2: 0, 3: 0}
 [2026-12-13 06:56:33] item5b track seeds [2, 3] started: relaunch_5b_1.log
+[2026-12-13 07:09:18] item5b track seeds [2, 3] finished, exit=0
+[2026-12-13 07:09:18] item8 track:{"decode":256} seeds [0, 2, 3]: cached episodes before the run {0: 0, 2: 0, 3: 0}
+[2026-12-13 07:09:20] item8 track:{"decode":256} seeds [0, 2, 3] started: relaunch_8_1.log
