@@ -50,3 +50,33 @@
 {"progress": "17/150", "resumed": 0, "mean_max_placed": 1.235, "agent_s": 189.382, "seconds": 196.565, "minutes": 9.7, "eta_minutes": 75.6}
 {"progress": "25/150", "resumed": 0, "mean_max_placed": 1.12, "agent_s": 189.684, "seconds": 196.552, "minutes": 12.7, "eta_minutes": 63.7}
 {"progress": "33/150", "resumed": 0, "mean_max_placed": 1.0, "agent_s": 186.618, "seconds": 193.615, "minutes": 15.8, "eta_minutes": 56.1}
+{"progress": "41/150", "resumed": 0, "mean_max_placed": 1.244, "agent_s": 182.651, "seconds": 189.924, "minutes": 18.2, "eta_minutes": 48.3}
+{"progress": "47/150", "resumed": 0, "mean_max_placed": 1.255, "agent_s": 181.736, "seconds": 189.021, "minutes": 19.2, "eta_minutes": 42.0}
+{"progress": "49/150", "resumed": 0, "mean_max_placed": 1.265, "agent_s": 181.443, "seconds": 188.759, "minutes": 21.2, "eta_minutes": 43.6}
+{"progress": "55/150", "resumed": 0, "mean_max_placed": 1.345, "agent_s": 180.358, "seconds": 187.791, "minutes": 22.2, "eta_minutes": 38.4}
+{"progress": "57/150", "resumed": 0, "mean_max_placed": 1.351, "agent_s": 180.002, "seconds": 187.551, "minutes": 24.1, "eta_minutes": 39.3}
+{"progress": "61/150", "resumed": 0, "mean_max_placed": 1.328, "agent_s": 179.669, "seconds": 187.198, "minutes": 25.1, "eta_minutes": 36.7}
+{"progress": "65/150", "resumed": 0, "mean_max_placed": 1.308, "agent_s": 179.418, "seconds": 186.945, "minutes": 27.1, "eta_minutes": 35.5}
+{"progress": "71/150", "resumed": 0, "mean_max_placed": 1.31, "agent_s": 178.715, "seconds": 186.259, "minutes": 28.2, "eta_minutes": 31.4}
+{"progress": "73/150", "resumed": 0, "mean_max_placed": 1.329, "agent_s": 178.604, "seconds": 186.167, "minutes": 30.2, "eta_minutes": 31.9}
+{"progress": "79/150", "resumed": 0, "mean_max_placed": 1.354, "agent_s": 178.2, "seconds": 185.796, "minutes": 31.3, "eta_minutes": 28.1}
+{"progress": "81/150", "resumed": 0, "mean_max_placed": 1.37, "agent_s": 178.049, "seconds": 185.669, "minutes": 33.3, "eta_minutes": 28.3}
+{"progress": "87/150", "resumed": 0, "mean_max_placed": 1.368, "agent_s": 178.055, "seconds": 185.68, "minutes": 34.4, "eta_minutes": 24.9}
+{"progress": "89/150", "resumed": 0, "mean_max_placed": 1.337, "agent_s": 178.147, "seconds": 185.754, "minutes": 36.4, "eta_minutes": 25.0}
+{"progress": "95/150", "resumed": 0, "mean_max_placed": 1.337, "agent_s": 178.166, "seconds": 185.807, "minutes": 37.6, "eta_minutes": 21.7}
+{"progress": "97/150", "resumed": 0, "mean_max_placed": 1.33, "agent_s": 178.133, "seconds": 185.795, "minutes": 39.4, "eta_minutes": 21.6}
+{"progress": "102/150", "resumed": 0, "mean_max_placed": 1.304, "agent_s": 178.171, "seconds": 185.848, "minutes": 40.5, "eta_minutes": 19.0}
+{"progress": "105/150", "resumed": 0, "mean_max_placed": 1.295, "agent_s": 178.188, "seconds": 185.849, "minutes": 42.5, "eta_minutes": 18.2}
+{"progress": "108/150", "resumed": 0, "mean_max_placed": 1.287, "agent_s": 178.182, "seconds": 185.864, "minutes": 43.5, "eta_minutes": 16.9}
+{"progress": "113/150", "resumed": 0, "mean_max_placed": 1.265, "agent_s": 178.29, "seconds": 185.962, "minutes": 45.6, "eta_minutes": 14.9}
+{"progress": "118/150", "resumed": 0, "mean_max_placed": 1.246, "agent_s": 178.276, "seconds": 185.977, "minutes": 46.7, "eta_minutes": 12.7}
+{"progress": "121/150", "resumed": 0, "mean_max_placed": 1.231, "agent_s": 178.245, "seconds": 185.969, "minutes": 48.8, "eta_minutes": 11.7}
+{"progress": "126/150", "resumed": 0, "mean_max_placed": 1.23, "agent_s": 178.298, "seconds": 186.021, "minutes": 49.9, "eta_minutes": 9.5}
+{"progress": "129/150", "resumed": 0, "mean_max_placed": 1.233, "agent_s": 178.299, "seconds": 186.057, "minutes": 51.9, "eta_minutes": 8.5}
+{"progress": "135/150", "resumed": 0, "mean_max_placed": 1.274, "agent_s": 178.01, "seconds": 185.834, "minutes": 53.3, "eta_minutes": 5.9}
+{"progress": "137/150", "resumed": 0, "mean_max_placed": 1.27, "agent_s": 178.058, "seconds": 185.88, "minutes": 55.1, "eta_minutes": 5.2}
+{"progress": "143/150", "resumed": 0, "mean_max_placed": 1.245, "agent_s": 178.252, "seconds": 186.047, "minutes": 56.4, "eta_minutes": 2.8}
+{"progress": "145/150", "resumed": 0, "mean_max_placed": 1.241, "agent_s": 178.079, "seconds": 185.88, "minutes": 57.8, "eta_minutes": 2.0}
+{"progress": "150/150", "resumed": 0, "mean_max_placed": 1.24, "agent_s": 176.627, "seconds": 184.437, "minutes": 58.3, "eta_minutes": 0.0}
+{"policy": "checkpoints\\policy\\df-smwm-c1-sigma04\\policy.pt", "config": {"candidates": 16, "generate": 16, "execute": 1, "tau": 0.25}, "sample_seed": 0, "episodes": 150, "success": 0.013333333333333334, "reached": {"placed>=1": 0.8133333333333334, "placed>=2": 0.32, "placed>=3": 0.09333333333333334, "placed>=4": 0.013333333333333334}, "max_placed_hist": {"0": 28, "1": 74, "2": 34, "3": 12, "4": 2}, "grasped": 0.9933333333333333, "lifted": 0.9133333333333333, "mean_steps_success": 1501.0, "ground_fall_episodes": 0.04666666666666667, "mean_max_placed": 1.24, "wall_s": 3496.6}
+=== baseline: python -m assignment.training.planning.evaluate checkpoints/policy/df-smwm-c1-sigma04/policy.pt --world-model checkpoints/jepa/smwm-c3/model.pt --kind goal --goals dataset/goals/scripted-val300-every80/goals.npz --split val --start-seed 101647 --scenes 150 --target-count 4 --horizon 1795 --sample-seeds 0 --configs '{"candidates":16,"generate":16,"execute":1,"tau":0.25}' --gpus 0 --workers 8 --videos 0 --out-dir 'C:\cis6280\outputs\ablation\goal-9ed5bc44' --resume

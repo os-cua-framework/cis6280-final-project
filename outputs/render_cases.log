@@ -1,0 +1,18 @@
+=== python assignment/planning/render_cases.py --out outputs/cases   (HEAD 9f8845a, started 2026-12-13 03:42:52)
+reference (100038, 19, 19)
+reference (100060, 18, 19)
+reference (100069, 19, 19)
+reference (100085, 19, 19)
+reference (100087, 19, 19)
+reference (100098, 19, 19)
+reference (100145, 19, 19)
+reference (100152, 18, 22)
+reference (100164, 19, 19)
+{"kind": "track", "scene": 100098, "sample_seed": 0, "config": {"candidates": 16, "generate": 16, "execute": 1, "tau": 0.25, "decode": 64, "attempts": 0}, "code": "9f8845aece46c40974aafb476ad97d2c944d8931", "max_placed": 4, "final_count": 4, "stage_steps": [328, 732, 1141, 1618], "ground_falls": 0, "replay_matches": true}
+{"kind": "track", "scene": 100038, "sample_seed": 0, "config": {"candidates": 16, "generate": 16, "execute": 1, "tau": 0.25, "decode": 64, "attempts": 0}, "code": "9f8845aece46c40974aafb476ad97d2c944d8931", "max_placed": 4, "final_count": 4, "stage_steps": [309, 705, 1194, 1594], "ground_falls": 0, "replay_matches": true}
+{"kind": "track", "scene": 100060, "sample_seed": 0, "config": {"candidates": 16, "generate": 16, "execute": 1, "tau": 0.25, "decode": 64, "attempts": 0}, "code": "9f8845aece46c40974aafb476ad97d2c944d8931", "max_placed": 3, "final_count": 2, "stage_steps": [336, 681, 1529], "ground_falls": 0, "replay_matches": true}
+{"kind": "track", "scene": 100069, "sample_seed": 0, "config": {"candidates": 16, "generate": 16, "execute": 1, "tau": 0.25, "decode": 64, "attempts": 0}, "code": "9f8845aece46c40974aafb476ad97d2c944d8931", "max_placed": 3, "final_count": 2, "stage_steps": [285, 649, 1547], "ground_falls": 0, "replay_matches": true}
+{"kind": "track", "scene": 100145, "sample_seed": 0, "config": {"candidates": 16, "generate": 16, "execute": 1, "tau": 0.25, "decode": 64, "attempts": 0}, "code": "9f8845aece46c40974aafb476ad97d2c944d8931", "max_placed": 3, "final_count": 2, "stage_steps": [333, 702, 1548], "ground_falls": 0, "replay_matches": true}
+{"kind": "track", "scene": 100164, "sample_seed": 0, "config": {"candidates": 16, "generate": 16, "execute": 1, "tau": 0.25, "decode": 64, "attempts": 0}, "code": "9f8845aece46c40974aafb476ad97d2c944d8931", "max_placed": 3, "final_count": 1, "stage_steps": [302, 688, 1079], "ground_falls": 0, "replay_matches": true}
+{"kind": "track", "scene": 100152, "sample_seed": 0, "config": {"candidates": 16, "generate": 16, "execute": 1, "tau": 0.25, "decode": 64, "attempts": 0}, "code": "9f8845aece46c40974aafb476ad97d2c944d8931", "max_placed": 2, "final_count": 1, "stage_steps": [316, 767], "ground_falls": 1, "replay_matches": true}
+{"kind": "track", "scene": 100087, "sample_seed": 0, "config": {"candidates": 16, "generate": 16, "execute": 1, "tau": 0.25, "decode": 64, "attempts": 0}, "code": "9f8845aece46c40974aafb476ad97d2c944d8931", "max_placed": 0, "final_count": 0, "stage_steps": [], "ground_falls": 0, "replay_matches": true}
