@@ -83,6 +83,7 @@ episodes (1.344 and 1.247 mean boxes), not reruns.
 | `track:{"decode":4}` | 1.569 (1.607 / 1.653 / 1.447) | 5.2 s |
 | `track:{"decode":16}` | 2.127 (2.180 / 2.113 / 2.087) | 6.6 s |
 | `track:{"decode":256}` | 2.362 (2.353 / 2.487 / 2.247) | 45.5 s |
+| `track:{"decode":512}` | 2.282 (2.273 / 2.300 / 2.273) | 96.5 s |
 | `track:{"ahead":0}`, no second registration before a grasp | 2.200 (2.140 / 2.333 / 2.127) | 13.0 s |
 | `track:{"attempts":2}`, up to two regrasps | 2.253 (2.340 / 2.213 / 2.207) | 13.0 s |
 
