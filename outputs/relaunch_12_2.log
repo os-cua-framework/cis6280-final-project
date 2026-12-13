@@ -1,3 +1,15 @@
 === python assignment/planning/sweep.py run track:{\"decode\":512} --start-seed 101647 --scenes 150 --seeds 2 3 --workers 8 --out outputs/ablation   (HEAD 9f8845a, started 2026-12-13 13:04:34)
 === track:{"decode":512}: python -m assignment.training.planning.evaluate checkpoints/policy/df-smwm-c1-sigma04/policy.pt --world-model checkpoints/jepa/smwm-c3/model.pt --kind track --goals dataset/goals/scripted-val300-every80/goals.npz --split val --start-seed 101647 --scenes 150 --target-count 4 --horizon 1795 --sample-seeds 2 3 --configs '{"candidates":16,"generate":16,"execute":1,"tau":0.25,"decode":512,"attempts":0}' --gpus 0 --workers 8 --videos 0 --out-dir 'C:\cis6280\outputs\ablation\track-935edd5e' --resume
 {"progress": "81/150", "resumed": 80, "mean_max_placed": 2.309, "agent_s": 99.2, "seconds": 109.4, "minutes": 1.9, "eta_minutes": 131.1}
+{"progress": "89/150", "resumed": 80, "mean_max_placed": 2.36, "agent_s": 100.656, "seconds": 111.811, "minutes": 3.6, "eta_minutes": 24.6}
+{"progress": "97/150", "resumed": 80, "mean_max_placed": 2.371, "agent_s": 97.359, "seconds": 108.788, "minutes": 4.7, "eta_minutes": 14.5}
+{"progress": "100/150", "resumed": 80, "mean_max_placed": 2.37, "agent_s": 97.355, "seconds": 108.76, "minutes": 5.7, "eta_minutes": 14.2}
+{"progress": "106/150", "resumed": 80, "mean_max_placed": 2.321, "agent_s": 96.404, "seconds": 108.019, "minutes": 7.4, "eta_minutes": 12.5}
+{"progress": "114/150", "resumed": 80, "mean_max_placed": 2.307, "agent_s": 96.171, "seconds": 107.935, "minutes": 8.8, "eta_minutes": 9.4}
+{"progress": "122/150", "resumed": 80, "mean_max_placed": 2.303, "agent_s": 95.79, "seconds": 107.771, "minutes": 10.4, "eta_minutes": 6.9}
+{"progress": "130/150", "resumed": 80, "mean_max_placed": 2.315, "agent_s": 95.058, "seconds": 107.326, "minutes": 11.9, "eta_minutes": 4.8}
+{"progress": "133/150", "resumed": 80, "mean_max_placed": 2.316, "agent_s": 94.764, "seconds": 107.126, "minutes": 13.0, "eta_minutes": 4.2}
+{"progress": "139/150", "resumed": 80, "mean_max_placed": 2.309, "agent_s": 94.814, "seconds": 107.398, "minutes": 14.4, "eta_minutes": 2.7}
+{"progress": "147/150", "resumed": 80, "mean_max_placed": 2.299, "agent_s": 94.096, "seconds": 106.661, "minutes": 15.5, "eta_minutes": 0.7}
+{"progress": "150/150", "resumed": 80, "mean_max_placed": 2.3, "agent_s": 92.197, "seconds": 104.547, "minutes": 15.7, "eta_minutes": 0.0}
+{"policy": "checkpoints\\policy\\df-smwm-c1-sigma04\\policy.pt", "config": {"candidates": 16, "generate": 16, "execute": 1, "tau": 0.25, "decode": 512, "attempts": 0}, "sample_seed": 2, "episodes": 150, "success": 0.05333333333333334, "reached": {"placed>=1": 0.98, "placed>=2": 0.8533333333333334, "placed>=3": 0.3933333333333333, "placed>=4": 0.07333333333333333}, "max_placed_hist": {"0": 3, "1": 19, "2": 69, "3": 48, "4": 11}, "grasped": 1.0, "lifted": 0.9933333333333333, "mean_steps_success": 1608.375, "ground_fall_episodes": 0.09333333333333334, "mean_max_placed": 2.3, "wall_s": 943.3}
