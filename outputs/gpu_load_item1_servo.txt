@@ -1,0 +1,7 @@
+measured during item 1 servo-only, start 2026-12-13 02:47:45
+{"progress": "1/150", "resumed": 0, "mean_max_placed": 2.0, "agent_s": 180.4, "seconds": 188.7, "minutes": 3.2, "eta_minutes": 478.6}
+CPU: AMD Ryzen 7 9800X3D 8-Core Processor           , cores 8, logical processors 16
+GPU samples: 60
+GPU util mean 86.9% over 60 samples; VRAM used mean 6266 MiB, max 6314 MiB, total 12227 MiB
+CPU util mean 46.9% over 60 samples
+python processes: 16

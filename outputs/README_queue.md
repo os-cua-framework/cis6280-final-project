@@ -7,9 +7,9 @@
 It skips every finished variant and seed, and `--resume` skips finished episodes inside an unfinished one.
 It refuses to start while another queue driver runs and waits for any running GPU job to end.
 
-Updated 2026-12-13 02:47:35 by autopush.py. Code HEAD: 9f8845a.
+Updated 2026-12-13 02:49:37 by autopush.py. Code HEAD: 9f8845a.
 Windows restart: RebootRequired True, CBS RebootPending True,
-predicted restart window 2026-12-13 07:39 to 2026-12-13 10:39, updates paused until not paused, active hours 11:00-5:00.
+predicted restart window 2026-12-13 07:39 to 2026-12-13 10:39, updates paused until 2026-12-20T07:47:35Z, active hours 11:00-5:00.
 
 Order: 1, 2, 3 (six variants, seeds 2 3), 5a, 5b, 10, 11, 8, 9, 4 (items 6 and 7 dropped on Dec 13).
 
