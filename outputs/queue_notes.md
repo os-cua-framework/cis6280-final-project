@@ -18,3 +18,5 @@
   running sweep, and relaunch_queue.py took over with the revised order. ablation_s0_w8.log therefore has no
   final "exit=" line; item 1 is complete when servo-only and baseline have their report JSONs.
 - Tracking code (tracking.py, agent.py, gated.py, progress.py) is identical at d8aa008 and 9f8845a.
+- Windows settings, 07:52: Windows had put active hours back to 11-5 by itself at about 07:51; Claude set them to
+  5-23 again (the value the user approved at 02:50) and re-applies them if they revert until the queue ends.
