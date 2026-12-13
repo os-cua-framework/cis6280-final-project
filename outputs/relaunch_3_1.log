@@ -8,3 +8,20 @@
 {"progress": "137/150", "resumed": 0, "mean_max_placed": 1.124, "agent_s": 14.492, "seconds": 20.881, "minutes": 6.3, "eta_minutes": 0.6}
 {"progress": "150/150", "resumed": 0, "mean_max_placed": 1.147, "agent_s": 14.277, "seconds": 20.617, "minutes": 6.6, "eta_minutes": 0.0}
 {"policy": "checkpoints\\policy\\df-smwm-c1-sigma04\\policy.pt", "config": {"candidates": 16, "generate": 16, "execute": 1, "tau": 0.25, "decode": 64, "attempts": 0, "register": 0}, "sample_seed": 2, "episodes": 150, "success": 0.0, "reached": {"placed>=1": 0.7466666666666667, "placed>=2": 0.3466666666666667, "placed>=3": 0.05333333333333334, "placed>=4": 0.0}, "max_placed_hist": {"0": 38, "1": 60, "2": 44, "3": 8}, "grasped": 0.98, "lifted": 0.86, "mean_steps_success": null, "ground_fall_episodes": 0.07333333333333333, "mean_max_placed": 1.1466666666666667, "wall_s": 398.0}
+{"progress": "18/150", "resumed": 0, "mean_max_placed": 1.0, "agent_s": 15.783, "seconds": 21.822, "minutes": 1.1, "eta_minutes": 8.0}
+{"progress": "45/150", "resumed": 0, "mean_max_placed": 0.933, "agent_s": 14.109, "seconds": 20.333, "minutes": 2.2, "eta_minutes": 5.0}
+{"progress": "72/150", "resumed": 0, "mean_max_placed": 1.0, "agent_s": 13.522, "seconds": 19.843, "minutes": 3.2, "eta_minutes": 3.5}
+{"progress": "100/150", "resumed": 0, "mean_max_placed": 0.98, "agent_s": 13.279, "seconds": 19.685, "minutes": 4.4, "eta_minutes": 2.2}
+{"progress": "127/150", "resumed": 0, "mean_max_placed": 1.055, "agent_s": 13.202, "seconds": 19.678, "minutes": 5.5, "eta_minutes": 1.0}
+{"progress": "150/150", "resumed": 0, "mean_max_placed": 1.087, "agent_s": 13.17, "seconds": 19.625, "minutes": 6.2, "eta_minutes": 0.0}
+{"policy": "checkpoints\\policy\\df-smwm-c1-sigma04\\policy.pt", "config": {"candidates": 16, "generate": 16, "execute": 1, "tau": 0.25, "decode": 64, "attempts": 0, "register": 0}, "sample_seed": 3, "episodes": 150, "success": 0.0, "reached": {"placed>=1": 0.7466666666666667, "placed>=2": 0.2866666666666667, "placed>=3": 0.05333333333333334, "placed>=4": 0.0}, "max_placed_hist": {"0": 38, "1": 69, "2": 35, "3": 8}, "grasped": 0.98, "lifted": 0.8533333333333334, "mean_steps_success": null, "ground_fall_episodes": 0.03333333333333333, "mean_max_placed": 1.0866666666666667, "wall_s": 374.6}
+| variant | episodes | ≥1 | ≥2 | ≥3 | 4 | mean boxes | published baseline, same episodes | difference (95% CI) | P(≥2\|≥1) | P(≥3\|≥2) | agent_s | × baseline | vs track-blind (95% CI) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| track-blind | 300/300 | 74.7% | 31.7% | 5.3% | 0.0% | **1.117** | 1.307 | -0.190 (-0.320 to -0.053) | 42.4% | 16.8% | 13.7 |  |  |
+
+Published: one sample, no goal 1.27; baseline planner 1.41 (300 validation scenes x seeds 0, 2, 3).
+published baseline = the course's baseline run on the same scenes and sampler seeds (another machine, so not the
+same random draws).
+x baseline = agent_s ratio to the baseline run here on the same episodes; it only means something when both ran
+with the same number of workers. Confidence intervals are paired bootstraps over shared episodes.
+exit=0 finished 2026-12-13 03:57:51

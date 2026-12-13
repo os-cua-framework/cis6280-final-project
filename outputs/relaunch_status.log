@@ -11,3 +11,6 @@
 [2026-12-13 03:44:56] item2 render_cases finished, exit=0
 [2026-12-13 03:44:56] item3 track-blind seeds [2, 3]: cached episodes before the run {2: 0, 3: 0}
 [2026-12-13 03:44:57] item3 track-blind seeds [2, 3] started: relaunch_3_1.log
+[2026-12-13 03:57:51] item3 track-blind seeds [2, 3] finished, exit=0
+[2026-12-13 03:57:51] item3 track:{"decode":1} seeds [2, 3]: cached episodes before the run {2: 0, 3: 0}
+[2026-12-13 03:57:53] item3 track:{"decode":1} seeds [2, 3] started: relaunch_3_2.log

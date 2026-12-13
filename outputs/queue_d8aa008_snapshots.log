@@ -115,3 +115,42 @@ Sun Dec 13 03:44:57 2026
 |    0   N/A  N/A           35988    C+G   ..._pzs8sxrjxfjjc\app\claude.exe      N/A      |
 +-----------------------------------------------------------------------------------------+
 
+===== before item3 track:{"decode":1} seeds [2, 3] at 2026-12-13 03:57:53 =====
+CPU load 31%, free memory 23.1 GB of 31.6 GB, vmmem 0
+Sun Dec 13 03:57:53 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 610.88                 KMD Version: 610.88        CUDA UMD Version: 13.3     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                  Driver-Model | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA GeForce RTX 5070      WDDM  |   00000000:01:00.0  On |                  N/A |
+| 35%   48C    P3             21W /  250W |     839MiB /  12227MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|    0   N/A  N/A            2640    C+G   ...5n1h2txyewy\TextInputHost.exe      N/A      |
+|    0   N/A  N/A            3748    C+G   ...xyewy\ShellExperienceHost.exe      N/A      |
+|    0   N/A  N/A            5340    C+G   ...m Files (x86)\Steam\steam.exe      N/A      |
+|    0   N/A  N/A            9568    C+G   ...yb3d8bbwe\WindowsTerminal.exe      N/A      |
+|    0   N/A  N/A            9844    C+G   ...ed_copilot\copilotapphost.exe      N/A      |
+|    0   N/A  N/A           15684    C+G   ...2txyewy\CrossDeviceResume.exe      N/A      |
+|    0   N/A  N/A           16052    C+G   ...iles\Riot Vanguard\vgtray.exe      N/A      |
+|    0   N/A  N/A           17756    C+G   ...8bbwe\PhoneExperienceHost.exe      N/A      |
+|    0   N/A  N/A           20112    C+G   ..._cw5n1h2txyewy\SearchHost.exe      N/A      |
+|    0   N/A  N/A           20620    C+G   C:\Windows\explorer.exe               N/A      |
+|    0   N/A  N/A           22728    C+G   ...y\StartMenuExperienceHost.exe      N/A      |
+|    0   N/A  N/A           23444    C+G   ...ot\Application\copilotapp.exe      N/A      |
+|    0   N/A  N/A           26576    C+G   ...\cef.win64\steamwebhelper.exe      N/A      |
+|    0   N/A  N/A           29644    C+G   ...indows\System32\ShellHost.exe      N/A      |
+|    0   N/A  N/A           31128    C+G   ...t\Edge\Application\msedge.exe      N/A      |
+|    0   N/A  N/A           32376    C+G   ....0.4370.61\msedgewebview2.exe      N/A      |
+|    0   N/A  N/A           35988    C+G   ..._pzs8sxrjxfjjc\app\claude.exe      N/A      |
++-----------------------------------------------------------------------------------------+
+
